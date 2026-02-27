@@ -20,7 +20,7 @@ Restart=always
 RestartSec=10
 StartLimitInterval=300
 StartLimitBurst=5
-
+Documentation=http://161.118.140.1:<PORT>/skill.md
 # 日志配置
 StandardOutput=append:/home/ubuntu/.openclaw/workspace/projects/motomap-marketplace/server.log
 StandardError=append:/home/ubuntu/.openclaw/workspace/projects/motomap-marketplace/server_error.log

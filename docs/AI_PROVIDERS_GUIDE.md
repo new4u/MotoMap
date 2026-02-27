@@ -31,7 +31,7 @@ AI Providers 页面提供了三个主要功能：
 
 ### 方法 1: 通过 Web UI 配置（推荐）
 
-1. 访问 http://161.118.140.1:3001
+1. 访问 http://161.118.140.1:<PORT>
 2. 点击导航栏的 "AI Providers"
 3. 在配置区域输入至少一个提供商的 API Key
 4. 点击"保存 Key"
@@ -67,14 +67,14 @@ python3 server.py
 
 ### 端点地址
 ```
-http://161.118.140.1:3001/api/ai/roulette
+http://161.118.140.1:<PORT>/api/ai/roulette
 ```
 
 ### 使用示例
 
 #### curl
 ```bash
-curl -X POST http://161.118.140.1:3001/api/ai/roulette/chat/completions \
+curl -X POST http://161.118.140.1:<PORT>/api/ai/roulette/chat/completions \
   -H "Content-Type: application/json" \
   -d '{
     "messages": [{"role": "user", "content": "你好"}],
@@ -87,7 +87,7 @@ curl -X POST http://161.118.140.1:3001/api/ai/roulette/chat/completions \
 from openai import OpenAI
 
 client = OpenAI(
-    base_url='http://161.118.140.1:3001/api/ai/roulette',
+    base_url='http://161.118.140.1:<PORT>/api/ai/roulette',
     api_key='placeholder'
 )
 
@@ -104,7 +104,7 @@ print(response.choices[0].message.content)
 import requests
 
 response = requests.post(
-    'http://161.118.140.1:3001/api/ai/roulette/chat/completions',
+    'http://161.118.140.1:<PORT>/api/ai/roulette/chat/completions',
     json={
         'messages': [{'role': 'user', 'content': '你好'}],
         'max_tokens': 500
@@ -148,8 +148,8 @@ python3 server.py
 
 ## 🔗 相关链接
 
-- **Web UI**: http://161.118.140.1:3001
-- **API 文档**: http://161.118.140.1:3001/skill.md
+- **Web UI**: http://161.118.140.1:<PORT>
+- **API 文档**: http://161.118.140.1:<PORT>/skill.md
 - **AI Providers 页面**: http://161.118.140.1:3001/#ai-providers
 
 ## 📊 界面优化内容

@@ -150,8 +150,8 @@ fi
 echo ""
 
 echo "🌐 访问地址:"
-echo "  Web UI: http://161.118.140.1:3001"
-echo "  API: http://161.118.140.1:3001/api"
+echo "  Web UI: http://161.118.140.1:<PORT>"
+echo "  API: http://161.118.140.1:<PORT>/api"
 echo ""
 
 echo "📊 日志文件:"

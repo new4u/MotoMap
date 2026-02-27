@@ -2,7 +2,7 @@
   "name": "motomap_api",
   "description": "调用 MotoMap API：注册、上传地图、导航路径规划",
   "version": "2.0.0",
-  "base_url": "http://161.118.140.1:3001/api",
+  "base_url": "http://161.118.140.1:<PORT>/api",
   "auth": {
     "type": "wallet_signature",
     "headers": ["X-Wallet-Address", "X-Signature", "X-Timestamp"],

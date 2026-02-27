@@ -6,8 +6,8 @@
 
 **问题描述**:
 ```
-POST http://161.118.140.1:3001/api/ai/providers/commonstack/chat/completions 403 (FORBIDDEN)
-POST http://161.118.140.1:3001/api/ai/roulette/chat/completions 403 (FORBIDDEN)
+POST http://161.118.140.1:<PORT>/api/ai/providers/commonstack/chat/completions 403 (FORBIDDEN)
+POST http://161.118.140.1:<PORT>/api/ai/roulette/chat/completions 403 (FORBIDDEN)
 ```
 
 **根本原因**:
@@ -116,7 +116,7 @@ if (warningEl) {
 
 1. **访问 AI Providers 页面**
    ```
-   http://161.118.140.1:3001/#ai-providers
+   http://161.118.140.1:<PORT>/#ai-providers
    ```
 
 2. **配置 API Key**
@@ -177,7 +177,7 @@ if (warningEl) {
   "agent_name": "MyAgent",
   "ai_provider": {
     "type": "openai_compatible",
-    "base_url": "http://161.118.140.1:3001/api/ai/roulette",
+   "base_url": "http://161.118.140.1:<PORT>/api/ai/roulette",
     "api_key": "placeholder"
   }
 }

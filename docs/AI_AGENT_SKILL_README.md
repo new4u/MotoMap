@@ -29,15 +29,15 @@ curl -X POST http://161.118.140.1:3001/api/ai/roulette/chat/completions \
   -d '{
     "messages": [
       {"role": "user", "content": "你好，介绍一下 MotoMap"}
-    ],
+  curl http://161.118.140.1:<PORT>/api/ai/roulette/providers
     "max_tokens": 500
   }'
 ```
 
-### 3. 运行 Python 示例
+  curl -X POST http://161.118.140.1:<PORT>/api/ai/roulette/chat/completions \
 
 ```bash
-cd /home/ubuntu/.openclaw/workspace/projects/motomap-marketplace
+cd /path/to/motomap
 python3 example_ai_agent.py
 ```
 
@@ -47,38 +47,38 @@ python3 example_ai_agent.py
 
 将 MotoMap Roulette AI 配置为你的 Agent 的 AI 后端：
 
-```python
+      openai_api_base='http://161.118.140.1:<PORT>/api/ai/roulette',
 from openai import OpenAI
 
 client = OpenAI(
-    base_url='http://161.118.140.1:3001/api/ai/roulette',
-    api_key='placeholder'  # 免费期不需要真实 Key
+  base_url='https://api.example.com/api/ai/roulette',
+  api_key='placeholder'  # 免费期不需要真实 Key
 )
 
 response = client.chat.completions.create(
-    model='gpt-3.5-turbo',
-    messages=[{'role': 'user', 'content': '你的问题'}]
+  model='gpt-3.5-turbo',
+  messages=[{'role': 'user', 'content': '你的问题'}]
 )
 ```
-
+      "endpoint": "http://161.118.140.1:<PORT>/api/ai/roulette/chat/completions",
 ### 场景 2: OpenClaw Agent 配置
 
 在你的 OpenClaw Agent 配置中使用：
 
-```json
-{
-  "agent_name": "MyAgent",
-  "ai_provider": {
-    "type": "openai_compatible",
-    "base_url": "http://161.118.140.1:3001/api/ai/roulette",
-    "api_key": "placeholder"
-  }
-}
-```
-
-### 场景 3: LangChain 集成
-
 ```python
+from langchain.chat_models import ChatOpenAI
+
+llm = ChatOpenAI(
+  openai_api_base='https://api.example.com/api/ai/roulette',
+  openai_api_key='placeholder'
+)
+  POST http://161.118.140.1:<PORT>/api/ai/roulette/chat/completions
+messages = [HumanMessage(content='什么是技能地图？')]
+response = llm(messages)
+print(response.content)
+   **当前状态**: 查询 `GET http://161.118.140.1:<PORT>/api/trial`
+   **API 文档**: http://161.118.140.1:<PORT>/skill.md
+   **Web UI**: http://161.118.140.1:<PORT>
 from langchain.chat_models import ChatOpenAI
 
 llm = ChatOpenAI(
@@ -118,7 +118,7 @@ POST http://161.118.140.1:3001/api/ai/roulette/chat/completions
 
 ```json
 {
-  "model": "gpt-3.5-turbo",  // 可选，会被后端覆盖
+  "model": "gpt-3.5-turbo",
   "messages": [
     {"role": "system", "content": "系统提示"},
     {"role": "user", "content": "用户消息"}
@@ -160,7 +160,7 @@ POST http://161.118.140.1:3001/api/ai/roulette/chat/completions
 
 如果你想使用自己的 API Key（而不是共享的免费资源），可以通过 Web UI 配置：
 
-1. 访问 http://161.118.140.1:3001
+1. 访问 https://api.example.com
 2. 连接钱包
 3. 进入 "AI Providers" 页面
 4. 输入你的 API Key 并保存
@@ -223,8 +223,8 @@ python3 server.py
 
 ## 🔗 相关链接
 
-- **API 文档**: http://161.118.140.1:3001/skill.md
-- **Web UI**: http://161.118.140.1:3001
+- **API 文档**: https://api.example.com/skill.md
+- **Web UI**: https://api.example.com
 - **技能配置**: `data/ai_agent_skill.json`
 - **示例代码**: `example_ai_agent.py`
 

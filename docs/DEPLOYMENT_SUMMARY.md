@@ -133,10 +133,10 @@ tail -f alerts.log
 ### 问题 1: 端口被占用
 ```bash
 # 查看占用进程
-lsof -ti:3001
+lsof -ti:<PORT>
 
 # 杀死进程
-kill -9 $(lsof -ti:3001)
+kill -9 $(lsof -ti:<PORT>)
 
 # 重启服务
 ./quick-start.sh

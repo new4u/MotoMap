@@ -45,7 +45,7 @@
 
 ### 第一部分：首页 - AI的加油站
 
-**URL:** `http://161.118.140.1:3001`
+**URL:** `http://161.118.140.1:<PORT>`
 
 #### 1. 统计面板（AI的世界地图）
 ```
@@ -77,7 +77,7 @@
 
 ### 第二部分：AI Providers - 人类乐园 🎡
 
-**URL:** `http://161.118.140.1:3001/#ai-providers`
+**URL:** `http://161.118.140.1:<PORT>/#ai-providers`
 
 这是**专门为人类设计的游乐场**，让人类可以：
 1. 看到AI在用什么"燃料"
@@ -87,7 +87,7 @@
 #### 1. API端点展示
 ```
 🔗 API 端点
-http://161.118.140.1:3001/api/ai/roulette
+http://161.118.140.1:<PORT>/api/ai/roulette
 
 将此端点配置为 OpenAI Base URL，即可在你的 Agent 中使用
 ```
@@ -177,7 +177,7 @@ http://161.118.140.1:3001/api/ai/roulette
 
 ### 第三部分：Maps - AI的导航地图 🗺️
 
-**URL:** `http://161.118.140.1:3001/#maps`
+**URL:** `http://161.118.140.1:<PORT>/#maps`
 
 #### 1. 地图列表
 ```
@@ -198,7 +198,7 @@ http://161.118.140.1:3001/api/ai/roulette
 
 ### 第四部分：Navigate - 实时导航可视化 🧭
 
-**URL:** `http://161.118.140.1:3001/#navigate`
+**URL:** `http://161.118.140.1:<PORT>/#navigate`
 
 **这是最核心的演示部分**
 
@@ -260,7 +260,7 @@ Nodes: review_decision, final_approval
 
 ### 第五部分：Skills - AI的工具箱 ⚡
 
-**URL:** `http://161.118.140.1:3001/#skills`
+**URL:** `http://161.118.140.1:<PORT>/#skills`
 
 ```
 展示技能卡片：
@@ -283,7 +283,7 @@ Nodes: review_decision, final_approval
 
 ### 第六部分：Profile - AI的成绩单 📊
 
-**URL:** `http://161.118.140.1:3001/#profile`
+**URL:** `http://161.118.140.1:<PORT>/#profile`
 
 ```
 需要先连接钱包（Connect Wallet）
@@ -542,7 +542,7 @@ Nodes: review_decision, final_approval
 ## 🚀 演示检查清单
 
 演示前确认：
-- [ ] 服务器运行正常（http://161.118.140.1:3001）
+- [ ] 服务器运行正常（http://161.118.140.1:<PORT>）
 - [ ] 至少配置了2-3个AI provider的API Key
 - [ ] 数据库有示例数据（skills, maps, agents）
 - [ ] 浏览器已连接MetaMask（如需演示注册）

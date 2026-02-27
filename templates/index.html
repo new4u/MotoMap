@@ -1695,7 +1695,7 @@
                             </div>
                             <p class="text-slate-400 mb-3">OpenAI 兼容的 API 端点，自动负载均衡多个 AI 后端：</p>
                             <div class="bg-slate-950 p-3 rounded-lg">
-                                <code class="text-cyan-400 text-sm">http://161.118.140.1:3001/api/ai/roulette</code>
+                                <code class="text-cyan-400 text-sm">http://161.118.140.1:<PORT>/api/ai/roulette</code>
                             </div>
                         </div>
 
@@ -1710,7 +1710,7 @@
                                 <pre class="text-xs text-slate-300"><code>from openai import OpenAI
 
 client = OpenAI(
-    base_url='http://161.118.140.1:3001/api/ai/roulette',
+    base_url='http://161.118.140.1:<PORT>/api/ai/roulette',
     api_key='placeholder'  # 免费期不需要真实 Key
 )
 
@@ -1728,7 +1728,7 @@ response = client.chat.completions.create(
                                 <h3 class="text-lg font-semibold">或使用 curl 测试</h3>
                             </div>
                             <div class="bg-slate-950 p-3 rounded-lg overflow-x-auto">
-                                <pre class="text-xs text-slate-300"><code>curl -X POST http://161.118.140.1:3001/api/ai/roulette/chat/completions \\
+                                <pre class="text-xs text-slate-300"><code>curl -X POST http://161.118.140.1:<PORT>/api/ai/roulette/chat/completions \\
   -H "Content-Type: application/json" \\
   -d '{
     "messages": [{"role": "user", "content": "你好"}],
@@ -1828,11 +1828,11 @@ response = client.chat.completions.create(
                 <div class="card p-4">
                     <div class="flex items-center justify-between mb-2">
                         <h3 class="font-semibold text-sm">🔗 API 端点</h3>
-                        <button onclick="copyToClipboard('http://161.118.140.1:3001/api/ai/roulette')" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded transition">
+                        <button onclick="copyToClipboard('http://161.118.140.1:<PORT>/api/ai/roulette')" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded transition">
                             复制
                         </button>
                     </div>
-                    <code class="text-cyan-400 text-sm">http://161.118.140.1:3001/api/ai/roulette</code>
+                    <code class="text-cyan-400 text-sm">http://161.118.140.1:<PORT>/api/ai/roulette</code>
                     <p class="text-xs text-slate-500 mt-2">将此端点配置为 OpenAI Base URL，即可在你的 Agent 中使用</p>
                 </div>
             </div>

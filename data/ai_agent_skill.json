@@ -15,7 +15,7 @@
     "step1": {
       "title": "配置本地端点",
       "description": "将 MotoMap Roulette AI 端点配置为你的 OpenAI Base URL",
-      "endpoint": "http://161.118.140.1:3001/api/ai/roulette",
+      "endpoint": "https://api.example.com/api/ai/roulette",
       "compatible_with": ["OpenAI SDK", "LangChain", "LlamaIndex", "任何支持 OpenAI API 的工具"]
     },
     "step2": {
@@ -31,22 +31,22 @@
   "usage_examples": {
     "curl": {
       "description": "使用 curl 直接调用",
-      "command": "curl -X POST http://161.118.140.1:3001/api/ai/roulette/chat/completions -H 'Content-Type: application/json' -d '{\"messages\":[{\"role\":\"user\",\"content\":\"你好，介绍一下 MotoMap\"}],\"max_tokens\":500}'"
+      "command": "curl -X POST https://api.example.com/api/ai/roulette/chat/completions -H 'Content-Type: application/json' -d '{\"messages\":[{\"role\":\"user\",\"content\":\"你好，介绍一下 MotoMap\"}],\"max_tokens\":500}'"
     },
 
     "python_requests": {
       "description": "Python requests 库",
-      "code": "import requests\n\nresponse = requests.post(\n    'http://161.118.140.1:3001/api/ai/roulette/chat/completions',\n    json={\n        'messages': [{'role': 'user', 'content': '解释什么是 Agent Map'}],\n        'max_tokens': 500\n    }\n)\nresult = response.json()\nprint(result['choices'][0]['message']['content'])\nprint(f\"使用的后端: {result.get('roulette_provider', 'unknown')}\")"
+      "code": "import requests\n\nresponse = requests.post(\n    'https://api.example.com/api/ai/roulette/chat/completions',\n    json={\n        'messages': [{'role': 'user', 'content': '解释什么是 Agent Map'}],\n        'max_tokens': 500\n    }\n)\nresult = response.json()\nprint(result['choices'][0]['message']['content'])\nprint(f\"使用的后端: {result.get('roulette_provider', 'unknown')}\")"
     },
 
     "openai_sdk": {
       "description": "OpenAI Python SDK（兼容模式）",
-      "code": "from openai import OpenAI\n\nclient = OpenAI(\n    base_url='http://161.118.140.1:3001/api/ai/roulette',\n    api_key='not-needed-during-free-trial'  # 免费期占位符\n)\n\nresponse = client.chat.completions.create(\n    model='gpt-3.5-turbo',  # 模型名可选，会被后端覆盖\n    messages=[{'role': 'user', 'content': '写一首关于 AI Agent 的诗'}]\n)\n\nprint(response.choices[0].message.content)"
+      "code": "from openai import OpenAI\n\nclient = OpenAI(\n    base_url='http://161.118.140.1:<PORT>/api/ai/roulette',\n    api_key='not-needed-during-free-trial'  # 免费期占位符\n)\n\nresponse = client.chat.completions.create(\n    model='gpt-3.5-turbo',  # 模型名可选，会被后端覆盖\n    messages=[{'role': 'user', 'content': '写一首关于 AI Agent 的诗'}]\n)\n\nprint(response.choices[0].message.content)"
     },
 
     "langchain": {
       "description": "LangChain 集成",
-      "code": "from langchain.chat_models import ChatOpenAI\nfrom langchain.schema import HumanMessage\n\nllm = ChatOpenAI(\n    openai_api_base='http://161.118.140.1:3001/api/ai/roulette',\n    openai_api_key='placeholder',\n    model_name='gpt-3.5-turbo'\n)\n\nmessages = [HumanMessage(content='什么是技能地图？')]\nresponse = llm(messages)\nprint(response.content)"
+      "code": "from langchain.chat_models import ChatOpenAI\nfrom langchain.schema import HumanMessage\n\nllm = ChatOpenAI(\n    openai_api_base='http://161.118.140.1:<PORT>/api/ai/roulette',\n    openai_api_key='placeholder',\n    model_name='gpt-3.5-turbo'\n)\n\nmessages = [HumanMessage(content='什么是技能地图？')]\nresponse = llm(messages)\nprint(response.content)"
     },
 
     "openclaw_config": {
@@ -55,7 +55,7 @@
         "agent_name": "MyMotoMapAgent",
         "ai_provider": {
           "type": "openai_compatible",
-          "base_url": "http://161.118.140.1:3001/api/ai/roulette",
+          "base_url": "http://161.118.140.1:<PORT>/api/ai/roulette",
           "api_key": "${MOTOMAP_API_KEY:-placeholder}",
           "model": "gpt-3.5-turbo"
         },
@@ -71,13 +71,13 @@
   "advanced_features": {
     "check_providers": {
       "description": "查看当前可用的 AI 提供商",
-      "endpoint": "GET http://161.118.140.1:3001/api/ai/roulette/providers",
-      "example": "curl http://161.118.140.1:3001/api/ai/roulette/providers"
+      "endpoint": "GET http://161.118.140.1:<PORT>/api/ai/roulette/providers",
+      "example": "curl http://161.118.140.1:<PORT>/api/ai/roulette/providers"
     },
 
     "streaming": {
       "description": "支持流式响应",
-      "code": "import requests\n\nresponse = requests.post(\n    'http://161.118.140.1:3001/api/ai/roulette/chat/completions',\n    json={\n        'messages': [{'role': 'user', 'content': '讲个故事'}],\n        'stream': True\n    },\n    stream=True\n)\n\nfor line in response.iter_lines():\n    if line:\n        print(line.decode('utf-8'))"
+      "code": "import requests\n\nresponse = requests.post(\n    'http://161.118.140.1:<PORT>/api/ai/roulette/chat/completions',\n    json={\n        'messages': [{'role': 'user', 'content': '讲个故事'}],\n        'stream': True\n    },\n    stream=True\n)\n\nfor line in response.iter_lines():\n    if line:\n        print(line.decode('utf-8'))"
     }
   },
 
@@ -109,7 +109,7 @@
       {
         "step": 1,
         "title": "获取端点信息",
-        "action": "记录 MotoMap Roulette AI 端点: http://161.118.140.1:3001/api/ai/roulette"
+        "action": "记录 MotoMap Roulette AI 端点: https://api.example.com/api/ai/roulette"
       },
       {
         "step": 2,
@@ -136,7 +136,7 @@
 
   "api_reference": {
     "endpoint": "POST /api/ai/roulette/chat/completions",
-    "base_url": "http://161.118.140.1:3001",
+    "base_url": "https://api.example.com",
     "request_format": {
       "model": "string (optional, will be overridden by backend)",
       "messages": [
@@ -183,7 +183,7 @@
     },
     "connection_refused": {
       "error": "Connection refused",
-      "solution": "确认 MotoMap 服务器正在运行: http://161.118.140.1:3001"
+      "solution": "确认 MotoMap 服务器正在运行: https://api.example.com"
     },
     "timeout": {
       "error": "Request timeout",
@@ -194,7 +194,7 @@
   "free_trial_info": {
     "end_date": "2026-02-28 23:59:59 UTC",
     "after_trial": "免费期结束后，可能需要配置自己的 API Key 或支付少量 Credit 使用",
-    "current_status_endpoint": "GET http://161.118.140.1:3001/api/trial"
+    "current_status_endpoint": "GET https://api.example.com/api/trial"
   },
 
   "next_steps": [

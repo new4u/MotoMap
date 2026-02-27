@@ -2314,8 +2314,8 @@ if __name__ == '__main__':
     print("🚀 MotoMap Marketplace v2.0")
     print("=" * 60)
     print(f"📦 Database: {DB_PATH}")
-    print(f"🌐 Web UI:   http://0.0.0.0:3001")
-    print(f"📡 API:      http://0.0.0.0:3001/api")
+    print(f"🌐 Web UI:   http://0.0.0.0:<PORT>")
+    print(f"📡 API:      http://0.0.0.0:<PORT>/api")
     print(f"🔐 Auth:     Wallet signature (x-wallet-address, x-signature, x-timestamp)")
     print("=" * 60)
 
@@ -2340,7 +2340,7 @@ if __name__ == '__main__':
         if e.errno == 98 or 'Address already in use' in str(e):
             print("\n❌ 错误: 端口 3001 已被占用")
             print("解决方案:")
-            print("  1. 停止占用端口的进程: sudo lsof -ti:3001 | xargs kill -9")
+            print("  1. 停止占用端口的进程: sudo lsof -ti:<PORT> | xargs kill -9")
             print("  2. 或使用启动脚本: ./start.sh restart")
             sys.exit(1)
         else:
