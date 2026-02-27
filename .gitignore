@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+env/
+*.egg-info/
+
+# Database (contains API keys & user data)
+*.db
+*.sqlite
+*.sqlite3
+data/marketplace.db
+
+# Logs & runtime
+*.log
+*.pid
+server.log
+server_error.log
+
+# Environment & secrets
+.env
+.env.*
+*.key
+*.pem
+*.secret
+credentials.json
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Videos & media
+videos/
+*.webm
+*.mp4

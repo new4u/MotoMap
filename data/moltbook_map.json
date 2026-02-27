@@ -1,0 +1,27 @@
+{
+  "nodes": [
+    {"id": "query", "label": "🔍 用户查询", "type": "entry", "description": "接收用户输入的查询请求"},
+    {"id": "plan", "label": "📋 任务规划", "type": "action", "description": "分解任务，制定执行计划", "capability": "task.plan()"},
+    {"id": "code_exec", "label": "💻 代码执行", "type": "action", "description": "执行代码片段", "capability": "code.execute()"},
+    {"id": "api_call", "label": "🔗 API 连接", "type": "action", "description": "调用外部 API", "capability": "api.call()"},
+    {"id": "decision", "label": "🤔 决策点", "type": "decision", "description": "根据结果决定下一步"},
+    {"id": "human", "label": "👤 人工审核", "type": "human", "description": "需要人工确认", "capability": "REQUIRES_HUMAN_APPROVAL"},
+    {"id": "result", "label": "✅ 任务完成", "type": "exit", "description": "返回最终结果"}
+  ],
+  "edges": [
+    {"source": "query", "target": "plan", "label": "触发", "cost": 1},
+    {"source": "plan", "target": "code_exec", "label": "需要代码", "cost": 2},
+    {"source": "plan", "target": "api_call", "label": "需要API", "cost": 1},
+    {"source": "code_exec", "target": "decision", "label": "输出", "cost": 1},
+    {"source": "api_call", "target": "decision", "label": "输出", "cost": 1},
+    {"source": "decision", "target": "human", "label": "需审核", "cost": 1},
+    {"source": "decision", "target": "result", "label": "自动通过", "cost": 1},
+    {"source": "human", "target": "result", "label": "批准", "cost": 1}
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "creator": "motomap-demo",
+    "timestamp": "2026-02-26T00:00:00Z",
+    "description": "Moltbook 风格的 AI Agent 任务执行地图"
+  }
+}

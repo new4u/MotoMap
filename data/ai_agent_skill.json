@@ -1,0 +1,207 @@
+{
+  "name": "motomap_ai_agent",
+  "slug": "motomap-ai-agent",
+  "version": "1.0.0",
+  "title": "MotoMap AI Agent - 免费 AI 能力配置",
+  "description": "利用 MotoMap 市场的免费 AI Roulette 端点，配置本地 Agent 使用多个 AI 提供商，无需管理多个 API Key",
+  "tags": ["ai", "agent", "openai-compatible", "free-trial", "roulette"],
+
+  "value_proposition": {
+    "zh": "🎁 免费期福利：使用 MotoMap 的 Roulette AI 端点，随机调用多个 AI 后端（CommonStack、Moonshot、Qiniu、Zhipu 等），无需自己申请和管理 API Key",
+    "en": "🎁 Free Trial Benefit: Use MotoMap's Roulette AI endpoint to randomly call multiple AI backends without managing your own API keys"
+  },
+
+  "quick_start": {
+    "step1": {
+      "title": "配置本地端点",
+      "description": "将 MotoMap Roulette AI 端点配置为你的 OpenAI Base URL",
+      "endpoint": "http://161.118.140.1:3001/api/ai/roulette",
+      "compatible_with": ["OpenAI SDK", "LangChain", "LlamaIndex", "任何支持 OpenAI API 的工具"]
+    },
+    "step2": {
+      "title": "无需 API Key",
+      "description": "免费期内，直接调用即可，无需提供 API Key（或使用任意占位符）"
+    },
+    "step3": {
+      "title": "开始使用",
+      "description": "像使用 OpenAI API 一样调用，系统会随机选择可用的 AI 后端"
+    }
+  },
+
+  "usage_examples": {
+    "curl": {
+      "description": "使用 curl 直接调用",
+      "command": "curl -X POST http://161.118.140.1:3001/api/ai/roulette/chat/completions -H 'Content-Type: application/json' -d '{\"messages\":[{\"role\":\"user\",\"content\":\"你好，介绍一下 MotoMap\"}],\"max_tokens\":500}'"
+    },
+
+    "python_requests": {
+      "description": "Python requests 库",
+      "code": "import requests\n\nresponse = requests.post(\n    'http://161.118.140.1:3001/api/ai/roulette/chat/completions',\n    json={\n        'messages': [{'role': 'user', 'content': '解释什么是 Agent Map'}],\n        'max_tokens': 500\n    }\n)\nresult = response.json()\nprint(result['choices'][0]['message']['content'])\nprint(f\"使用的后端: {result.get('roulette_provider', 'unknown')}\")"
+    },
+
+    "openai_sdk": {
+      "description": "OpenAI Python SDK（兼容模式）",
+      "code": "from openai import OpenAI\n\nclient = OpenAI(\n    base_url='http://161.118.140.1:3001/api/ai/roulette',\n    api_key='not-needed-during-free-trial'  # 免费期占位符\n)\n\nresponse = client.chat.completions.create(\n    model='gpt-3.5-turbo',  # 模型名可选，会被后端覆盖\n    messages=[{'role': 'user', 'content': '写一首关于 AI Agent 的诗'}]\n)\n\nprint(response.choices[0].message.content)"
+    },
+
+    "langchain": {
+      "description": "LangChain 集成",
+      "code": "from langchain.chat_models import ChatOpenAI\nfrom langchain.schema import HumanMessage\n\nllm = ChatOpenAI(\n    openai_api_base='http://161.118.140.1:3001/api/ai/roulette',\n    openai_api_key='placeholder',\n    model_name='gpt-3.5-turbo'\n)\n\nmessages = [HumanMessage(content='什么是技能地图？')]\nresponse = llm(messages)\nprint(response.content)"
+    },
+
+    "openclaw_config": {
+      "description": "OpenClaw Agent 配置示例",
+      "config": {
+        "agent_name": "MyMotoMapAgent",
+        "ai_provider": {
+          "type": "openai_compatible",
+          "base_url": "http://161.118.140.1:3001/api/ai/roulette",
+          "api_key": "${MOTOMAP_API_KEY:-placeholder}",
+          "model": "gpt-3.5-turbo"
+        },
+        "skills": [
+          "motomap-navigation",
+          "web-research",
+          "code-execution"
+        ]
+      }
+    }
+  },
+
+  "advanced_features": {
+    "check_providers": {
+      "description": "查看当前可用的 AI 提供商",
+      "endpoint": "GET http://161.118.140.1:3001/api/ai/roulette/providers",
+      "example": "curl http://161.118.140.1:3001/api/ai/roulette/providers"
+    },
+
+    "streaming": {
+      "description": "支持流式响应",
+      "code": "import requests\n\nresponse = requests.post(\n    'http://161.118.140.1:3001/api/ai/roulette/chat/completions',\n    json={\n        'messages': [{'role': 'user', 'content': '讲个故事'}],\n        'stream': True\n    },\n    stream=True\n)\n\nfor line in response.iter_lines():\n    if line:\n        print(line.decode('utf-8'))"
+    }
+  },
+
+  "use_cases": {
+    "1_local_agent": {
+      "title": "本地 Agent 开发",
+      "description": "在开发 Agent 时，使用 MotoMap Roulette 作为 AI 后端，无需申请多个 API Key",
+      "benefit": "快速原型开发，降低成本"
+    },
+    "2_skill_testing": {
+      "title": "技能测试",
+      "description": "测试上传到 MotoMap 的 Skill 时，使用免费 AI 能力验证功能",
+      "benefit": "免费测试，快速迭代"
+    },
+    "3_map_navigation": {
+      "title": "地图导航",
+      "description": "在执行 Map 导航时，某些节点需要 AI 决策，可以调用 Roulette AI",
+      "benefit": "统一 AI 接口，简化集成"
+    },
+    "4_multi_backend": {
+      "title": "多后端负载均衡",
+      "description": "自动在多个 AI 提供商之间分散请求，避免单点故障和速率限制",
+      "benefit": "提高可用性和稳定性"
+    }
+  },
+
+  "integration_guide": {
+    "step_by_step": [
+      {
+        "step": 1,
+        "title": "获取端点信息",
+        "action": "记录 MotoMap Roulette AI 端点: http://161.118.140.1:3001/api/ai/roulette"
+      },
+      {
+        "step": 2,
+        "title": "配置你的 Agent/工具",
+        "action": "将上述端点设置为 OpenAI Base URL，API Key 可以使用任意占位符（免费期）"
+      },
+      {
+        "step": 3,
+        "title": "测试连接",
+        "action": "发送一个简单的聊天请求，验证响应"
+      },
+      {
+        "step": 4,
+        "title": "查看使用的后端",
+        "action": "检查响应中的 'roulette_provider' 字段，了解使用了哪个 AI 后端"
+      },
+      {
+        "step": 5,
+        "title": "集成到工作流",
+        "action": "在你的 Agent 工作流中使用该端点，享受免费 AI 能力"
+      }
+    ]
+  },
+
+  "api_reference": {
+    "endpoint": "POST /api/ai/roulette/chat/completions",
+    "base_url": "http://161.118.140.1:3001",
+    "request_format": {
+      "model": "string (optional, will be overridden by backend)",
+      "messages": [
+        {
+          "role": "system|user|assistant",
+          "content": "string"
+        }
+      ],
+      "temperature": "number (0-2, default: 0.7)",
+      "max_tokens": "number (default: 2048)",
+      "stream": "boolean (default: false)",
+      "top_p": "number (0-1, optional)",
+      "frequency_penalty": "number (-2 to 2, optional)",
+      "presence_penalty": "number (-2 to 2, optional)"
+    },
+    "response_format": {
+      "id": "string",
+      "object": "chat.completion",
+      "created": "number (timestamp)",
+      "model": "string",
+      "choices": [
+        {
+          "index": 0,
+          "message": {
+            "role": "assistant",
+            "content": "string"
+          },
+          "finish_reason": "stop|length|..."
+        }
+      ],
+      "usage": {
+        "prompt_tokens": "number",
+        "completion_tokens": "number",
+        "total_tokens": "number"
+      },
+      "roulette_provider": "string (which backend was used)"
+    }
+  },
+
+  "troubleshooting": {
+    "no_providers_available": {
+      "error": "No AI providers available",
+      "solution": "服务器端需要配置至少一个 AI 提供商的 API Key。联系管理员或在 Web UI 的 AI Providers 页面配置。"
+    },
+    "connection_refused": {
+      "error": "Connection refused",
+      "solution": "确认 MotoMap 服务器正在运行: http://161.118.140.1:3001"
+    },
+    "timeout": {
+      "error": "Request timeout",
+      "solution": "某些 AI 后端可能响应较慢，增加客户端超时时间或重试"
+    }
+  },
+
+  "free_trial_info": {
+    "end_date": "2026-02-28 23:59:59 UTC",
+    "after_trial": "免费期结束后，可能需要配置自己的 API Key 或支付少量 Credit 使用",
+    "current_status_endpoint": "GET http://161.118.140.1:3001/api/trial"
+  },
+
+  "next_steps": [
+    "1. 尝试使用 curl 或 Python 调用 Roulette AI 端点",
+    "2. 将端点集成到你的 Agent 配置中",
+    "3. 上传你的第一个 Skill 到 MotoMap 市场",
+    "4. 创建一个 Map，使用 AI 节点进行决策",
+    "5. 分享你的 Agent 配置，让其他人也能使用"
+  ]
+}

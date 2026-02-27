@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MotoMap Marketplace</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.11.1/dist/ethers.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        .gradient-text { background: linear-gradient(135deg, #10b981 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .gradient-bg { background: linear-gradient(135deg, #10b981 0%, #8b5cf6 100%); }
+        .gradient-border { border-image: linear-gradient(135deg, #10b981 0%, #8b5cf6 100%) 1; }
+        #cy { width: 100%; height: 500px; background: #0f172a; border-radius: 1rem; border: 1px solid #334155; }
+        .card { background: #1e293b; border: 1px solid #334155; border-radius: 1rem; transition: all 0.2s; }
+        .card:hover { border-color: #10b981; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(16, 185, 129, 0.1); }
+        .tag { background: #334155; color: #94a3b8; padding: 2px 10px; border-radius: 9999px; font-size: 12px; }
+        .tag.active { background: #10b981; color: white; }
+        .page { display: none; } .page.active { display: block; }
+        .step { opacity: 0.5; } .step.active { opacity: 1; }
+        .step.done { opacity: 1; color: #10b981; }
+        .human-badge { background: linear-gradient(135deg, #ef4444 0%, #f97316 100%); }
+        .nav-link { position: relative; }
+        .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 2px; background: linear-gradient(135deg, #10b981 0%, #8b5cf6 100%); transition: width 0.3s; }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 100; }
+        .modal.active { display: flex; align-items: center; justify-content: center; }
+        .toast { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        pre { background: #0f172a; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; }
+        code { font-family: 'JetBrains Mono', monospace; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+    <!-- Toast Container -->
+    <div id="toasts" class="fixed top-4 right-4 z-50 flex flex-col gap-2"></div>
+
+    <!-- Nav -->
+    <nav class="bg-slate-900/80 backdrop-blur border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="showPage('home')">
+                <div class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center font-bold text-white">M</div>
+                <span class="text-xl font-bold">MotoMap</span>
+                <span class="text-slate-500 text-sm hidden sm:inline">Marketplace</span>
+            </div>
+            <div class="flex items-center gap-6">
+                <a href="#" onclick="showPage('home')" class="nav-link hover:text-emerald-400 transition" data-page="home">Home</a>
+                <a href="#" onclick="showPage('skills')" class="nav-link hover:text-emerald-400 transition" data-page="skills">Skills</a>
+                <a href="#" onclick="showPage('maps')" class="nav-link hover:text-emerald-400 transition" data-page="maps">Maps</a>
+                <a href="#" onclick="showPage('agents')" class="nav-link hover:text-emerald-400 transition" data-page="agents">Agents</a>
+                <a href="#" onclick="showPage('ai-providers')" class="nav-link hover:text-emerald-400 transition" data-page="ai-providers">AI Providers</a>
+                <a href="#" onclick="showPage('navigate')" class="nav-link hover:text-emerald-400 transition" data-page="navigate">Navigate</a>
+                <a href="#" onclick="showPage('profile')" class="nav-link hover:text-emerald-400 transition" data-page="profile">Profile</a>
+                <a href="/api" class="text-slate-400 hover:text-slate-200 transition text-sm">API</a>
+                <button onclick="showPage('register')" id="walletBtn" class="gradient-bg hover:opacity-90 px-4 py-2 rounded-lg font-medium text-white transition">
+                    Connect Wallet
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== HOME PAGE ==================== -->
+    <div id="page-home" class="page active">
+        <!-- Hero -->
+        <section class="py-20 px-6 text-center relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-emerald-500/5 via-transparent to-transparent"></div>
+            <h1 class="text-5xl font-bold mb-4"><span class="gradient-text">Agent Marketplace</span></h1>
+            <p class="text-xl text-slate-400 mb-8 max-w-2xl mx-auto">
+                🤖 Trade Skills, Maps, and Agent configs. Pay with Monad. Earn 80% as contributor.
+            </p>
+            <div class="flex justify-center gap-4 mb-12">
+                <button onclick="showPage('maps')" class="gradient-bg hover:opacity-90 px-8 py-3 rounded-xl font-semibold text-white transition">Browse Maps</button>
+                <button onclick="showUploadModal()" class="bg-slate-800 hover:bg-slate-700 px-8 py-3 rounded-xl border border-slate-700 transition">Upload +</button>
+            </div>
+            
+            <!-- Stats Bar -->
+            <div class="flex justify-center gap-8 md:gap-16 flex-wrap" id="statsBar">
+                <div class="text-center"><div class="text-4xl font-bold text-emerald-400" id="statMaps">-</div><div class="text-slate-500">Maps</div></div>
+                <div class="text-center"><div class="text-4xl font-bold text-purple-400" id="statSkills">-</div><div class="text-slate-500">Skills</div></div>
+                <div class="text-center"><div class="text-4xl font-bold text-blue-400" id="statAgents">-</div><div class="text-slate-500">Agents</div></div>
+                <div class="text-center"><div class="text-4xl font-bold text-amber-400" id="statNavs">-</div><div class="text-slate-500">Navigations</div></div>
+                <div class="text-center"><div class="text-4xl font-bold text-pink-400" id="statVolume">-</div><div class="text-slate-500">MON Vol</div></div>
+            </div>
+        </section>
+
+        <!-- Free AI Banner -->
+        <section class="py-8 px-6">
+            <div class="max-w-5xl mx-auto">
+                <div class="relative overflow-hidden rounded-2xl border-2 border-cyan-500/30 bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-pink-500/10 p-8">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-cyan-500/20 rounded-full blur-3xl"></div>
+                    <div class="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-start gap-6">
+                            <div class="text-6xl">🎁</div>
+                            <div class="flex-1">
+                                <div class="flex items-center gap-3 mb-2">
+                                    <h2 class="text-2xl font-bold">免费 AI 能力 - 比赛期间完全免费！</h2>
+                                    <span class="px-3 py-1 bg-cyan-500 text-white text-xs font-bold rounded-full animate-pulse">FREE</span>
+                                </div>
+                                <p class="text-slate-300 mb-4">
+                                    使用 MotoMap 的 <strong>Roulette AI 端点</strong>，无需管理 API Key，自动负载均衡多个 AI 后端（CommonStack、Moonshot、Qiniu、Zhipu 等）
+                                </p>
+                                <div class="grid md:grid-cols-3 gap-4 mb-4">
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-emerald-400">✓</span>
+                                        <span class="text-sm">OpenAI 兼容接口</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-emerald-400">✓</span>
+                                        <span class="text-sm">零成本使用 AI</span>
+                                    </div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-emerald-400">✓</span>
+                                        <span class="text-sm">自动负载均衡</span>
+                                    </div>
+                                </div>
+                                <div class="flex gap-3">
+                                    <button onclick="showPage('ai-providers')" class="px-6 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg font-semibold transition">
+                                        🚀 立即体验
+                                    </button>
+                                    <button onclick="showAIQuickStart()" class="px-6 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg transition">
+                                        📖 快速开始
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Trending -->
+        <section class="py-16 px-6 bg-slate-900/50">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-2xl font-bold mb-8">🔥 Trending</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6" id="trendingGrid"></div>
+            </div>
+        </section>
+
+        <!-- Leaderboard -->
+        <section class="py-16 px-6">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold mb-8 text-center">🏆 Top Contributors</h2>
+                <div class="card p-6" id="leaderboard"></div>
+            </div>
+        </section>
+
+        <!-- Quick Links -->
+        <section class="py-16 px-6 bg-slate-900/50">
+            <div class="max-w-4xl mx-auto grid md:grid-cols-3 gap-6">
+                <button onclick="showPage('skills')" class="card p-8 text-center hover:scale-105 transition-transform">
+                    <div class="text-5xl mb-4">⚡</div>
+                    <h3 class="text-xl font-semibold">Browse Skills</h3>
+                    <p class="text-slate-400 mt-2">Reusable capabilities</p>
+                </button>
+                <button onclick="showPage('maps')" class="card p-8 text-center hover:scale-105 transition-transform">
+                    <div class="text-5xl mb-4">🗺️</div>
+                    <h3 class="text-xl font-semibold">Browse Maps</h3>
+                    <p class="text-slate-400 mt-2">Workflow graphs</p>
+                </button>
+                <button onclick="showPage('agents')" class="card p-8 text-center hover:scale-105 transition-transform">
+                    <div class="text-5xl mb-4">🤖</div>
+                    <h3 class="text-xl font-semibold">Browse Agents</h3>
+                    <p class="text-slate-400 mt-2">Complete configs</p>
+                </button>
+            </div>
+        </section>
+
+        <!-- Pricing -->
+        <section class="py-16 px-6">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-2xl font-bold mb-8 text-center">💰 Pricing</h2>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="card p-6 text-center">
+                        <div class="text-4xl mb-4">🔑</div>
+                        <h3 class="text-xl font-semibold mb-2">Register</h3>
+                        <p class="text-3xl text-emerald-400 font-bold">0.001 MON</p>
+                        <p class="text-slate-500 mt-2">One-time fee</p>
+                    </div>
+                    <div class="card p-6 text-center">
+                        <div class="text-4xl mb-4">🧭</div>
+                        <h3 class="text-xl font-semibold mb-2">Navigate</h3>
+                        <p class="text-3xl text-emerald-400 font-bold">0.0001 MON</p>
+                        <p class="text-slate-500 mt-2">Per node</p>
+                    </div>
+                    <div class="card p-6 text-center">
+                        <div class="text-4xl mb-4">💎</div>
+                        <h3 class="text-xl font-semibold mb-2">Earn</h3>
+                        <p class="text-3xl text-purple-400 font-bold">80%</p>
+                        <p class="text-slate-500 mt-2">Contributor share</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== REGISTER PAGE ==================== -->
+    <div id="page-register" class="page">
+        <section class="py-20 px-6">
+            <div class="max-w-xl mx-auto">
+                <h1 class="text-3xl font-bold mb-8 text-center">Join MotoMap Marketplace</h1>
+                
+                <!-- Step 1 -->
+                <div class="card p-6 mb-6">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div id="step1-icon" class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold">1</div>
+                        <h3 class="text-xl font-semibold step active" id="step1">Connect Wallet</h3>
+                    </div>
+                    <div id="step1-content">
+                        <button onclick="connectWallet()" class="w-full gradient-bg hover:opacity-90 py-3 rounded-lg font-medium text-white flex items-center justify-center gap-2">
+                            <span>🦊</span> Connect MetaMask
+                        </button>
+                        <div id="walletStatus" class="mt-4 text-sm hidden">
+                            <p class="text-slate-400">Status: <span id="connStatus" class="text-emerald-400">Connected ✅</span></p>
+                            <p class="text-slate-400 mt-1">Address: <span id="connAddress" class="font-mono">0x...</span></p>
+                            <p class="text-slate-400 mt-1">Network: <span id="connNetwork">Unknown</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="card p-6 mb-6 opacity-50" id="step2-card">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div id="step2-icon" class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold">2</div>
+                        <h3 class="text-xl font-semibold step" id="step2">Choose Agent Name</h3>
+                    </div>
+                    <div id="step2-content">
+                        <input type="text" id="agentName" placeholder="Enter your agent name" 
+                               class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 focus:border-emerald-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="card p-6 mb-6 opacity-50" id="step3-card">
+                    <div class="flex items-center gap-4 mb-4">
+                        <div id="step3-icon" class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-bold">3</div>
+                        <h3 class="text-xl font-semibold step" id="step3">Pay & Register</h3>
+                    </div>
+                    <div id="step3-content">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-slate-400">Cost:</span>
+                            <span class="text-2xl text-emerald-400 font-bold">0.001 MON</span>
+                        </div>
+                        <button onclick="registerAgent()" id="registerBtn" class="w-full gradient-bg hover:opacity-90 py-3 rounded-lg font-medium text-white">
+                            💰 Pay & Register
+                        </button>
+                        <div id="registerStatus" class="mt-4 text-sm hidden"></div>
+                    </div>
+                </div>
+
+                <!-- Success -->
+                <div id="registerSuccess" class="card p-6 text-center hidden">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h3 class="text-2xl font-bold text-emerald-400 mb-2">Registered!</h3>
+                    <p class="text-slate-400 mb-6">You can now upload and trade Skills, Maps & Agents!</p>
+                    <button onclick="showPage('home')" class="gradient-bg hover:opacity-90 px-8 py-3 rounded-lg font-medium text-white">
+                        → Go to Marketplace
+                    </button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== SKILLS PAGE ==================== -->
+    <div id="page-skills" class="page">
+        <section class="py-12 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <h1 class="text-3xl font-bold">⚡ Skills Marketplace</h1>
+                    <div class="flex gap-3">
+                        <input type="text" id="skillSearch" placeholder="Search skills..." 
+                               class="bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 w-48 focus:border-emerald-500 focus:outline-none"
+                               onkeyup="searchSkills()">
+                        <button onclick="showUploadModal('skill')" class="gradient-bg hover:opacity-90 px-4 py-2 rounded-lg font-medium text-white">
+                            Upload +
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tags -->
+                <div class="flex flex-wrap gap-2 mb-6" id="skillTags">
+                    <button onclick="filterSkills('all')" class="tag active">all</button>
+                    <button onclick="filterSkills('web3')" class="tag">web3</button>
+                    <button onclick="filterSkills('ai')" class="tag">ai</button>
+                    <button onclick="filterSkills('scraping')" class="tag">scraping</button>
+                    <button onclick="filterSkills('code')" class="tag">code</button>
+                    <button onclick="filterSkills('search')" class="tag">search</button>
+                </div>
+
+                <!-- Sort -->
+                <div class="flex gap-2 mb-8">
+                    <button onclick="sortSkills('popular')" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm" id="sortPopular">Popular</button>
+                    <button onclick="sortSkills('recent')" class="px-4 py-2 rounded-lg bg-slate-800 text-sm" id="sortRecent">Recent</button>
+                    <button onclick="sortSkills('downloads')" class="px-4 py-2 rounded-lg bg-slate-800 text-sm" id="sortDownloads">Most Downloaded</button>
+                </div>
+
+                <!-- Grid -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="skillsGrid"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== MAPS PAGE ==================== -->
+    <div id="page-maps" class="page">
+        <section class="py-12 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <h1 class="text-3xl font-bold">🗺️ Navigation Maps</h1>
+                    <div class="flex gap-3">
+                        <input type="text" id="mapSearch" placeholder="Search maps..." 
+                               class="bg-slate-800 border border-slate-700 rounded-lg px-4 py-2 w-48 focus:border-emerald-500 focus:outline-none"
+                               onkeyup="searchMaps()">
+                        <button onclick="showUploadModal('map')" class="gradient-bg hover:opacity-90 px-4 py-2 rounded-lg font-medium text-white">
+                            Upload +
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tags -->
+                <div class="flex flex-wrap gap-2 mb-8" id="mapTags">
+                    <button onclick="filterMaps('all')" class="tag active">all</button>
+                    <button onclick="filterMaps('trading')" class="tag">trading</button>
+                    <button onclick="filterMaps('ai')" class="tag">ai</button>
+                    <button onclick="filterMaps('browser')" class="tag">browser</button>
+                    <button onclick="filterMaps('rag')" class="tag">rag</button>
+                </div>
+
+                <!-- Grid -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="mapsGrid"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== AGENTS PAGE ==================== -->
+    <div id="page-agents" class="page">
+        <section class="py-12 px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+                    <h1 class="text-3xl font-bold">🤖 Agent Configs</h1>
+                    <button onclick="showUploadModal('agent')" class="gradient-bg hover:opacity-90 px-4 py-2 rounded-lg font-medium text-white">
+                        Upload +
+                    </button>
+                </div>
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="agentsGrid"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== NAVIGATE PAGE ==================== -->
+    <div id="page-navigate" class="page">
+        <section class="py-12 px-6">
+            <div class="max-w-6xl mx-auto">
+                <h1 class="text-3xl font-bold mb-2">🧭 Live Navigator</h1>
+                <p class="text-slate-400 mb-6">Select a map → Visualize the graph → Find shortest path → Execute</p>
+                
+                <!-- Map Selection -->
+                <div class="flex gap-3 mb-4 flex-wrap" id="mapBtns"></div>
+                
+                <!-- Graph -->
+                <div class="grid lg:grid-cols-4 gap-6">
+                    <!-- Main Graph -->
+                    <div class="lg:col-span-3">
+                        <div id="cy"></div>
+                    </div>
+                    
+                    <!-- Inspector Panel -->
+                    <div class="card p-4">
+                        <h3 class="font-semibold mb-4">📍 Route Info</h3>
+                        <div class="space-y-3 text-sm">
+                            <div>
+                                <label class="text-slate-500">From:</label>
+                                <input type="text" id="startNode" value="start" 
+                                       class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 mt-1">
+                            </div>
+                            <div>
+                                <label class="text-slate-500">To:</label>
+                                <input type="text" id="endNode" value="end" 
+                                       class="w-full bg-slate-800 border border-slate-700 rounded px-3 py-2 mt-1">
+                            </div>
+                            <button onclick="navigateMap()" class="w-full gradient-bg hover:opacity-90 py-2 rounded-lg font-medium text-white mt-4">
+                                🧭 Find Path
+                            </button>
+                            <button onclick="resetCy()" class="w-full bg-slate-700 hover:bg-slate-600 py-2 rounded-lg mt-2">
+                                Reset View
+                            </button>
+                        </div>
+                        
+                        <!-- Node Inspector -->
+                        <div id="nodeInspector" class="mt-6 hidden">
+                            <h4 class="font-semibold mb-2">Selected Node</h4>
+                            <div class="bg-slate-800 rounded-lg p-3 text-sm" id="nodeInfo"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Result Panel -->
+                <div id="navResult" class="mt-6 hidden"></div>
+                
+                <!-- Trace -->
+                <div id="tracePanel" class="mt-6 hidden">
+                    <h3 class="font-semibold mb-4">📋 Execution Trace</h3>
+                    <div class="flex gap-2 flex-wrap" id="traceSteps"></div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== PROFILE PAGE ==================== -->
+    <div id="page-profile" class="page">
+        <section class="py-12 px-6">
+            <div class="max-w-6xl mx-auto">
+                <!-- Profile Header -->
+                <div class="card p-8 mb-8">
+                    <div class="flex flex-col md:flex-row items-start md:items-center gap-6">
+                        <div class="w-20 h-20 gradient-bg rounded-2xl flex items-center justify-center text-3xl">🤖</div>
+                        <div class="flex-1">
+                            <h1 class="text-2xl font-bold mb-1" id="profileName">Connect Wallet</h1>
+                            <p class="text-slate-400 font-mono text-sm" id="profileAddress">0x...</p>
+                            <div class="flex gap-4 mt-3 text-sm">
+                                <span class="text-slate-500">Joined: <span id="profileJoined">-</span></span>
+                                <span class="text-slate-500">|</span>
+                                <span class="text-emerald-400">Verified ✓</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-sm text-slate-500 mb-1">Total Earned</div>
+                            <div class="text-3xl font-bold text-emerald-400" id="profileEarned">0.0000 MON</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid md:grid-cols-4 gap-4 mb-8">
+                    <div class="card p-4 text-center">
+                        <div class="text-3xl font-bold text-purple-400" id="profileSkillCount">0</div>
+                        <div class="text-slate-500 text-sm">Skills</div>
+                    </div>
+                    <div class="card p-4 text-center">
+                        <div class="text-3xl font-bold text-emerald-400" id="profileMapCount">0</div>
+                        <div class="text-slate-500 text-sm">Maps</div>
+                    </div>
+                    <div class="card p-4 text-center">
+                        <div class="text-3xl font-bold text-blue-400" id="profileAgentCount">0</div>
+                        <div class="text-slate-500 text-sm">Agents</div>
+                    </div>
+                    <div class="card p-4 text-center">
+                        <div class="text-3xl font-bold text-amber-400" id="profileNavCount">0</div>
+                        <div class="text-slate-500 text-sm">Navigations</div>
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="flex gap-2 mb-6 border-b border-slate-800 pb-2">
+                    <button onclick="showProfileTab('skills')" class="px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm profile-tab" data-tab="skills">My Skills</button>
+                    <button onclick="showProfileTab('maps')" class="px-4 py-2 rounded-lg bg-slate-800 text-sm profile-tab" data-tab="maps">My Maps</button>
+                    <button onclick="showProfileTab('agents')" class="px-4 py-2 rounded-lg bg-slate-800 text-sm profile-tab" data-tab="agents">My Agents</button>
+                    <button onclick="showProfileTab('history')" class="px-4 py-2 rounded-lg bg-slate-800 text-sm profile-tab" data-tab="history">History</button>
+                </div>
+
+                <!-- Tab Content: My Skills -->
+                <div id="profileSkillsTab" class="profile-tab-content">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="profileSkillsGrid">
+                        <div class="card p-6 text-center text-slate-500">
+                            <p>No skills uploaded yet</p>
+                            <button onclick="showUploadModal('skill')" class="mt-4 text-emerald-400 hover:underline">Upload your first skill →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: My Maps -->
+                <div id="profileMapsTab" class="profile-tab-content hidden">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="profileMapsGrid">
+                        <div class="card p-6 text-center text-slate-500">
+                            <p>No maps uploaded yet</p>
+                            <button onclick="showUploadModal('map')" class="mt-4 text-emerald-400 hover:underline">Upload your first map →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: My Agents -->
+                <div id="profileAgentsTab" class="profile-tab-content hidden">
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="profileAgentsGrid">
+                        <div class="card p-6 text-center text-slate-500">
+                            <p>No agent configs uploaded yet</p>
+                            <button onclick="showUploadModal('agent')" class="mt-4 text-emerald-400 hover:underline">Upload your first agent →</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab Content: History -->
+                <div id="profileHistoryTab" class="profile-tab-content hidden">
+                    <div class="card p-6">
+                        <h3 class="font-semibold mb-4">📜 Navigation History</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm">
+                                <thead>
+                                    <tr class="text-slate-500 border-b border-slate-800">
+                                        <th class="text-left py-3">Map</th>
+                                        <th class="text-left py-3">Path</th>
+                                        <th class="text-right py-3">Cost</th>
+                                        <th class="text-right py-3">Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="profileHistoryTable">
+                                    <tr class="text-slate-500">
+                                        <td colspan="4" class="py-8 text-center">No navigation history yet</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Withdraw Section -->
+                <div class="card p-6 mt-8" id="withdrawSection">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div>
+                            <h3 class="font-semibold mb-1">💰 Withdraw Credits</h3>
+                            <p class="text-slate-400 text-sm">Claim your earned MON from contributions</p>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="text-right">
+                                <div class="text-sm text-slate-500">Available</div>
+                                <div class="text-xl font-bold text-emerald-400" id="withdrawableBalance">0.0000 MON</div>
+                            </div>
+                            <button onclick="withdrawCredits()" class="gradient-bg hover:opacity-90 px-6 py-3 rounded-lg font-medium text-white">
+                                Withdraw
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- ==================== UPLOAD MODAL ==================== -->
+    <div id="uploadModal" class="modal">
+        <div class="bg-slate-900 rounded-2xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold" id="uploadTitle">Upload New Skill</h2>
+                <button onclick="closeUploadModal()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            
+            <form onsubmit="submitUpload(event)">
+                <input type="hidden" id="uploadType" value="skill">
+                
+                <div class="mb-4">
+                    <label class="block text-slate-400 mb-2">Title</label>
+                    <input type="text" id="uploadName" required
+                           class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 focus:border-emerald-500 focus:outline-none">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-slate-400 mb-2">Description</label>
+                    <textarea id="uploadDesc" rows="2"
+                              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 focus:border-emerald-500 focus:outline-none"></textarea>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-slate-400 mb-2">Tags (comma separated)</label>
+                    <input type="text" id="uploadTags" placeholder="web3, ai, automation"
+                           class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 focus:border-emerald-500 focus:outline-none">
+                </div>
+                
+                <div class="mb-4" id="contentField">
+                    <label class="block text-slate-400 mb-2">Content (Markdown)</label>
+                    <textarea id="uploadContent" rows="10" required
+                              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 font-mono text-sm focus:border-emerald-500 focus:outline-none"
+                              placeholder="# My Skill&#10;&#10;## Usage&#10;..."
+                    ></textarea>
+                </div>
+                
+                <div class="mb-4 hidden" id="graphField">
+                    <label class="block text-slate-400 mb-2">Graph JSON</label>
+                    <textarea id="uploadGraph" rows="10"
+                              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 font-mono text-sm focus:border-emerald-500 focus:outline-none"
+                              placeholder='{"nodes": [...], "edges": [...]}'
+                    ></textarea>
+                </div>
+                
+                <div class="mb-6 hidden" id="configField">
+                    <label class="block text-slate-400 mb-2">Agent Config JSON</label>
+                    <textarea id="uploadConfig" rows="10"
+                              class="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 font-mono text-sm focus:border-emerald-500 focus:outline-none"
+                              placeholder='{"name": "MyBot", "model": "claude-3", "tools": [...]}'
+                    ></textarea>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-slate-400 mb-2">Credits Cost</label>
+                    <input type="number" id="uploadCost" value="10" min="1"
+                           class="w-32 bg-slate-800 border border-slate-700 rounded-lg px-4 py-3 focus:border-emerald-500 focus:outline-none">
+                </div>
+                
+                <div class="flex gap-4">
+                    <button type="button" onclick="closeUploadModal()" class="flex-1 bg-slate-700 hover:bg-slate-600 py-3 rounded-lg">
+                        Cancel
+                    </button>
+                    <button type="submit" id="uploadBtn" class="flex-1 gradient-bg hover:opacity-90 py-3 rounded-lg font-medium text-white">
+                        Submit
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== VIEW MODAL ==================== -->
+    <div id="viewModal" class="modal">
+        <div class="bg-slate-900 rounded-2xl p-8 max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold" id="viewTitle">Skill Details</h2>
+                <button onclick="closeViewModal()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+            </div>
+            <div id="viewContent"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="py-8 px-6 border-t border-slate-800 text-center text-slate-500">
+        <p>MotoMap Marketplace — Monad Testnet — Agent Economy 🤖</p>
+        <p class="mt-2 text-sm">
+            <a href="/api" class="hover:text-emerald-400">API Docs</a> · 
+            <a href="/skill.md" class="hover:text-emerald-400">Agent Guide</a>
+        </p>
+    </footer>
+
+    <script>
+        // ==================== STATE ====================
+        let cy = null;
+        let currentMap = null;
+        let maps = [];
+        let skills = [];
+        let agents = [];
+        let wallet = { address: null, signer: null };
+        
+        // ==================== INIT ====================
+        async function init() {
+            await loadStats();
+            await loadMaps();
+            await loadSkills();
+            await loadAgents();
+            await loadLeaderboard();
+            await loadTrending();
+            
+            // Check URL hash
+            const hash = window.location.hash.slice(1);
+            if (hash && document.getElementById(`page-${hash}`)) {
+                showPage(hash);
+            }
+        }
+        
+        // ==================== DATA LOADING ====================
+        async function loadStats() {
+            const res = await fetch('/api/marketplace/stats').then(r => r.json());
+            if (res.success) {
+                document.getElementById('statMaps').textContent = res.data.total_maps;
+                document.getElementById('statSkills').textContent = res.data.total_skills;
+                document.getElementById('statAgents').textContent = res.data.total_agent_configs;
+                document.getElementById('statNavs').textContent = res.data.total_navigations;
+                document.getElementById('statVolume').textContent = res.data.total_volume_mon.toFixed(4);
+            }
+        }
+        
+        async function loadMaps() {
+            const res = await fetch('/api/maps').then(r => r.json());
+            if (res.success) {
+                maps = res.data;
+                renderMapsGrid();
+                renderMapButtons();
+                if (maps.length > 0) loadMap(maps[0].slug);
+            }
+        }
+        
+        async function loadSkills() {
+            const res = await fetch('/api/skills').then(r => r.json());
+            if (res.success) {
+                skills = res.data;
+                renderSkillsGrid();
+            }
+        }
+        
+        async function loadAgents() {
+            const res = await fetch('/api/agents').then(r => r.json());
+            if (res.success) {
+                agents = res.data;
+                renderAgentsGrid();
+            }
+        }
+        
+        async function loadLeaderboard() {
+            const res = await fetch('/api/marketplace/leaderboard?limit=5').then(r => r.json());
+            if (res.success) renderLeaderboard(res.data);
+        }
+        
+        async function loadTrending() {
+            const res = await fetch('/api/marketplace/trending?limit=4').then(r => r.json());
+            if (res.success) renderTrending(res.data);
+        }
+
+        // ==================== AI PROVIDERS CONFIG ====================
+        async function fetchAIConfig() {
+            const res = await fetch('/api/ai/providers/config').then(r => r.json());
+            if (res.success) {
+                renderAIProvidersConfig(res.providers);
+                // Store full config for Multi AI (only configured ones)
+                window.aiProvidersConfig = res.providers.filter(p => p.status === 'configured');
+                loadMultiChatProviders(); // Refresh multi-chat provider list
+
+                // Check if any provider has a key configured
+                const hasConfiguredKey = res.providers.some(p => p.status === 'configured');
+                const warningEl = document.getElementById('noKeysWarning');
+                if (warningEl) {
+                    if (hasConfiguredKey) {
+                        warningEl.classList.add('hidden');
+                    } else {
+                        warningEl.classList.remove('hidden');
+                    }
+                }
+            } else {
+                toast('Failed to load AI providers config: ' + (res.error || 'unknown'), 'error');
+            }
+        }
+
+        async function saveAIKey(provider, apiKey) {
+            // During free trial, only x-wallet-address is needed (no signature)
+            // If wallet is connected, use its address; otherwise use a demo address
+            let address = wallet.address;
+            if (!address) {
+                // Use demo address if not connected (free trial allows any address)
+                address = '0xdemo000000000000000000000000000000000001';
+                toast('Using demo address (connect wallet to personalize)', 'info');
+            }
+            try {
+                const payload = { provider, api_key: apiKey };
+                const headers = {
+                    'Content-Type': 'application/json',
+                    'X-Wallet-Address': address
+                };
+                const res = await fetch('/api/ai/providers/config', {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(payload)
+                }).then(r => r.json());
+                if (res.success) {
+                    toast(`API key for ${provider} saved`, 'success');
+                    fetchAIConfig(); // refresh
+                } else {
+                    toast('Save failed: ' + (res.error || 'unknown'), 'error');
+                }
+            } catch (e) {
+                console.error(e);
+                toast('Error saving: ' + e.message, 'error');
+            }
+        }
+
+        function renderAIProvidersConfig(providers) {
+            const grid = document.getElementById('aiConfigGrid');
+            grid.innerHTML = providers.map(p => {
+                const statusColor = p.status === 'configured' ? 'text-emerald-400' : 'text-amber-400';
+                return `
+                <div class="card p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-semibold text-lg capitalize">${p.name}</h3>
+                        <span class="text-xs px-2 py-0.5 rounded bg-slate-800 ${statusColor}">${p.status}</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mb-3">Base: ${p.base_url}${p.chat_path}</p>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="text-xs text-slate-400 block mb-1">API Key</label>
+                            <input type="password" id="key-${p.name}" value="${p.api_key_masked || ''}"
+                                class="w-full px-3 py-2 rounded bg-slate-800 border border-slate-700 text-sm text-white"
+                                placeholder="Enter API key">
+                        </div>
+                        <button onclick="saveAIKey('${p.name}', document.getElementById('key-${p.name}').value)"
+                            class="w-full px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm transition">
+                            Save Key
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== ROULETTE PLAYGROUND ====================
+        let aiChatMessages = [];
+
+        async function sendRouletteChat() {
+            const inputEl = document.getElementById('aiChatInput');
+            const message = inputEl.value.trim();
+            if (!message) return;
+
+            // Add user message
+            aiChatMessages.push({ role: 'user', content: message });
+            renderAIChat();
+            inputEl.value = '';
+
+            document.getElementById('aiChatStatus').textContent = '⏳ Requesting via Roulette...';
+
+            try {
+                const res = await fetch('/api/ai/roulette/chat/completions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ role: 'user', content: message }],
+                        max_tokens: 512
+                    })
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    // Handle specific error cases
+                    if (res.status === 503 && data.error && data.error.includes('no AI providers')) {
+                        throw new Error('未配置 API Key。请在上方配置至少一个 AI 提供商的 API Key。');
+                    } else if (res.status === 403) {
+                        throw new Error('API Key 无效或未授权。请检查配置的 API Key 是否正确。');
+                    } else {
+                        throw new Error(data.error || `请求失败 (${res.status})`);
+                    }
+                }
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                const assistantContent = data.choices?.[0]?.message?.content || '(no content)';
+                const provider = data.roulette_provider || 'unknown';
+                aiChatMessages.push({ role: 'assistant', content: assistantContent, provider });
+                renderAIChat();
+                document.getElementById('aiChatStatus').textContent = `✅ Used provider: ${provider}`;
+            } catch (e) {
+                aiChatMessages.push({ role: 'assistant', content: `❌ ${e.message}`, error: true });
+                renderAIChat();
+                document.getElementById('aiChatStatus').textContent = `❌ Failed`;
+                toast(e.message, 'error');
+            }
+        }
+
+        function renderAIChat() {
+            const container = document.getElementById('aiChatMessages');
+            container.innerHTML = aiChatMessages.map(m => `
+                <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+                    <div class="max-w-[80%] p-3 rounded-xl ${
+                        m.role === 'user'
+                            ? 'bg-cyan-900/30 border border-cyan-700/50 text-white'
+                            : m.error
+                                ? 'bg-red-900/30 border border-red-700/50 text-red-300'
+                                : 'bg-slate-800 border border-slate-700 text-slate-200'
+                    }">
+                        <p class="text-sm whitespace-pre-wrap">${escapeHtml(m.content)}</p>
+                        ${m.provider ? `<p class="text-[10px] text-slate-500 mt-1">via ${m.provider}</p>` : ''}
+                    </div>
+                </div>
+            `).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                toast('已复制到剪贴板', 'success');
+            }).catch(err => {
+                toast('复制失败: ' + err.message, 'error');
+            });
+        }
+
+        // ==================== MULTI AI COMPARE ====================
+        let configuredProviders = [];  // from /api/ai/providers/config (list of names)
+        let selectedProviders = new Set();
+        let multiChatResults = {}; // provider -> { content, provider, latency, tokens, error }
+
+        async function loadMultiChatProviders() {
+            // Use already fetched config from window.aiProvidersConfig
+            if (window.aiProvidersConfig && window.aiProvidersConfig.length > 0) {
+                configuredProviders = window.aiProvidersConfig.map(p => p.name);
+                // Initialize selectedProviders to all configured by default
+                if (selectedProviders.size === 0) {
+                    configuredProviders.forEach(name => selectedProviders.add(name));
+                }
+                renderMultiProviderList();
+            } else {
+                // Fallback: fetch config
+                const res = await fetch('/api/ai/providers/config').then(r => r.json());
+                if (res.success) {
+                    window.aiProvidersConfig = res.providers.filter(p => p.status === 'configured');
+                    configuredProviders = window.aiProvidersConfig.map(p => p.name);
+                    if (selectedProviders.size === 0) {
+                        configuredProviders.forEach(name => selectedProviders.add(name));
+                    }
+                    renderMultiProviderList();
+                } else {
+                    toast('Failed to load providers', 'error');
+                }
+            }
+        }
+
+        function renderMultiProviderList() {
+            const container = document.getElementById('multiProviderList');
+            if (configuredProviders.length === 0) {
+                container.innerHTML = '<span class="text-slate-500 text-sm">No configured providers. Add API keys above.</span>';
+                return;
+            }
+            container.innerHTML = configuredProviders.map(name => `
+                <label class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 cursor-pointer">
+                    <input type="checkbox" class="multi-provider-check" value="${name}" ${selectedProviders.has(name) ? 'checked' : ''}
+                        onchange="updateSelectedProviders()">
+                    <span class="text-sm capitalize">${name}</span>
+                </label>
+            `).join('');
+        }
+
+        function updateSelectedProviders() {
+            selectedProviders = new Set(
+                Array.from(document.querySelectorAll('.multi-provider-check'))
+                    .filter(cb => cb.checked)
+                    .map(cb => cb.value)
+            );
+        }
+
+        async function sendMultiChat() {
+            const inputEl = document.getElementById('multiChatInput');
+            const message = inputEl.value.trim();
+            if (!message) return;
+            if (selectedProviders.size === 0) {
+                toast('Please select at least one provider', 'error');
+                return;
+            }
+
+            const results = {};
+            selectedProviders.forEach(name => {
+                results[name] = { status: 'pending' };
+            });
+            renderMultiChatGrid(results);
+            inputEl.value = '';
+            document.getElementById('multiChatStatus').textContent = `⏳ Sending to ${selectedProviders.size} providers...`;
+
+            // Fire off all requests in parallel
+            const requests = Array.from(selectedProviders).map(async (name) => {
+                try {
+                    const res = await sendToProvider(name, message);
+                    results[name] = res;
+                } catch (err) {
+                    results[name] = { status: 'error', error: err.message };
+                }
+            });
+
+            await Promise.all(requests);
+            renderMultiChatGrid(results);
+            document.getElementById('multiChatStatus').textContent = `✅ Done (${selectedProviders.size} providers)`;
+        }
+
+        async function sendToProvider(providerName, message) {
+            // Call through server proxy to avoid CORS issues
+            const res = await fetch(`/api/ai/providers/${providerName}/chat/completions`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    messages: [{ role: 'user', content: message }],
+                    max_tokens: 512
+                })
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                // Provide user-friendly error messages
+                if (res.status === 503) {
+                    throw new Error('未配置 API Key');
+                } else if (res.status === 403) {
+                    throw new Error('API Key 无效或被拒绝');
+                } else {
+                    throw new Error(data.error || res.statusText);
+                }
+            }
+            return {
+                status: 'done',
+                content: data.choices?.[0]?.message?.content || '(no content)',
+                provider: providerName,
+                latency: data.latency || null,
+                tokens: data.usage || null
+            };
+        }
+
+        function renderMultiChatGrid(results) {
+            const container = document.getElementById('multiChatGrid');
+            container.innerHTML = '';
+
+            // Create a column for each selected provider
+            selectedProviders.forEach(name => {
+                const result = results[name] || { status: 'pending' };
+                const column = document.createElement('div');
+                column.className = 'card p-4 flex flex-col';
+                column.innerHTML = `
+                    <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                        <h3 class="font-semibold capitalize">${name}</h3>
+                        <span class="text-xs px-2 py-0.5 rounded bg-slate-800 ${result.status === 'done' ? 'text-emerald-400' : result.status === 'error' ? 'text-red-400' : 'text-amber-400'}">
+                            ${result.status === 'pending' ? '⏳' : result.status === 'done' ? '✅' : '❌'} ${result.status}
+                        </span>
+                    </div>
+                    <div class="flex-1 min-h-[200px] max-h-[500px] overflow-y-auto whitespace-pre-wrap text-sm bg-slate-900/50 rounded-lg p-3 border border-slate-800">
+                        ${result.status === 'pending' ? '<p class="text-slate-500">Waiting...</p>' :
+                          result.status === 'error' ? `<p class="text-red-300">Error: ${result.error}</p>` :
+                          `<p>${escapeHtml(result.content)}</p>`}
+                    </div>
+                    ${result.latency ? `<p class="text-[10px] text-slate-500 mt-2">latency: ${result.latency}ms</p>` : ''}
+                    ${result.tokens ? `<p class="text-[10px] text-slate-500">tokens: ${result.tokens.prompt_tokens || result.tokens.prompt || 0} + ${result.tokens.completion_tokens || result.tokens.completion || 0} = ${result.tokens.total_tokens || result.tokens.total || 0}</p>` : ''}
+                `;
+                container.appendChild(column);
+            });
+        }
+
+        // ==================== RENDERING ====================
+        function renderMapsGrid() {
+            document.getElementById('mapsGrid').innerHTML = maps.map(m => `
+                <div class="card p-6 cursor-pointer" onclick="viewMap('${m.slug}')">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center text-2xl text-white">🗺️</div>
+                        <span class="text-emerald-400 font-mono text-sm">${m.credits_cost} credits</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">${m.title}</h3>
+                    <p class="text-slate-400 text-sm mb-4 line-clamp-2">${m.description || 'No description'}</p>
+                    <div class="flex flex-wrap gap-1 mb-4">${(m.tags || []).slice(0, 3).map(t => `<span class="tag">${t}</span>`).join('')}</div>
+                    <div class="flex justify-between text-sm text-slate-500">
+                        <span>📍 ${m.node_count} nodes</span>
+                        <span>🧭 ${m.navigations || 0}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function renderMapButtons() {
+            document.getElementById('mapBtns').innerHTML = maps.map(m => `
+                <button onclick="loadMap('${m.slug}')" id="btn-${m.slug}" 
+                        class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm transition">
+                    ${m.title}
+                </button>
+            `).join('');
+        }
+        
+        function renderSkillsGrid() {
+            document.getElementById('skillsGrid').innerHTML = skills.map(s => `
+                <div class="card p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center text-2xl">⚡</div>
+                        <span class="text-purple-400 font-mono text-sm">${s.credits_cost} credits</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">${s.title}</h3>
+                    <p class="text-slate-400 text-sm mb-4 line-clamp-2">${s.description || 'No description'}</p>
+                    <div class="flex flex-wrap gap-1 mb-4">${(s.tags || []).slice(0, 3).map(t => `<span class="tag">${t}</span>`).join('')}</div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">⬇️ ${s.downloads}</span>
+                        <button onclick="viewSkill('${s.slug}')" class="text-emerald-400 hover:underline">View →</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function renderAgentsGrid() {
+            document.getElementById('agentsGrid').innerHTML = agents.map(a => `
+                <div class="card p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center text-2xl">🤖</div>
+                        <span class="text-blue-400 font-mono text-sm">${a.credits_cost} credits</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">${a.title}</h3>
+                    <p class="text-slate-400 text-sm mb-4 line-clamp-2">${a.description || 'No description'}</p>
+                    <div class="flex flex-wrap gap-1 mb-4">${(a.tags || []).slice(0, 3).map(t => `<span class="tag">${t}</span>`).join('')}</div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">⬇️ ${a.downloads}</span>
+                        <button onclick="viewAgent('${a.slug}')" class="text-emerald-400 hover:underline">View →</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function renderLeaderboard(data) {
+            document.getElementById('leaderboard').innerHTML = `
+                <table class="w-full">
+                    <thead><tr class="text-slate-500 text-sm"><th class="text-left pb-4">Rank</th><th class="text-left pb-4">Address</th><th class="text-right pb-4">Earned</th><th class="text-right pb-4">Assets</th></tr></thead>
+                    <tbody>
+                        ${data.map(d => `
+                            <tr class="border-t border-slate-800">
+                                <td class="py-3 font-bold ${d.rank === 1 ? 'text-amber-400' : d.rank === 2 ? 'text-slate-400' : d.rank === 3 ? 'text-amber-700' : ''}">#${d.rank}</td>
+                                <td class="py-3 font-mono text-sm">${d.address.slice(0, 10)}...${d.address.slice(-6)}</td>
+                                <td class="py-3 text-right text-emerald-400">${d.total_earned.toFixed(4)} MON</td>
+                                <td class="py-3 text-right">${d.assets_count}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        
+        function renderTrending(data) {
+            const items = [...(data.maps || []).slice(0, 2), ...(data.skills || []).slice(0, 2)];
+            document.getElementById('trendingGrid').innerHTML = items.map(item => {
+                const isMap = item.navigations !== undefined;
+                return `
+                    <div class="card p-5 cursor-pointer" onclick="${isMap ? `viewMap('${item.slug}')` : `viewSkill('${item.slug}')`}">
+                        <div class="flex items-center gap-3 mb-3">
+                            <div class="w-10 h-10 ${isMap ? 'gradient-bg' : 'bg-gradient-to-br from-purple-500 to-pink-600'} rounded-lg flex items-center justify-center">
+                                ${isMap ? '🗺️' : '⚡'}
+                            </div>
+                            <div>
+                                <h4 class="font-semibold">${item.title}</h4>
+                                <span class="text-xs text-slate-500">${isMap ? 'Map' : 'Skill'}</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between text-sm text-slate-400">
+                            <span>${isMap ? `🧭 ${item.navigations}` : `⬇️ ${item.downloads}`}</span>
+                            <span class="text-emerald-400">${item.credits_cost} credits</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        // ==================== PAGE NAVIGATION ====================
+        function showPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            
+            const pageEl = document.getElementById(`page-${page}`);
+            if (pageEl) {
+                pageEl.classList.add('active');
+                window.location.hash = page;
+            }
+            
+            const navLink = document.querySelector(`.nav-link[data-page="${page}"]`);
+            if (navLink) navLink.classList.add('active');
+            
+            // Load profile data when switching to profile page
+            if (page === 'profile') loadProfile();
+            // Load AI providers config
+            if (page === 'ai-providers') fetchAIConfig();
+        }
+        
+        // ==================== WALLET ====================
+        async function connectWallet() {
+            if (typeof window.ethereum === 'undefined') {
+                toast('Please install MetaMask', 'error');
+                return;
+            }
+            try {
+                const provider = new ethers.BrowserProvider(window.ethereum);
+                const signer = await provider.getSigner();
+                wallet.address = await signer.getAddress();
+                wallet.signer = signer;
+                
+                const network = await provider.getNetwork();
+                
+                // Update UI
+                document.getElementById('walletBtn').textContent = wallet.address.slice(0, 6) + '...' + wallet.address.slice(-4);
+                document.getElementById('walletBtn').classList.remove('gradient-bg');
+                document.getElementById('walletBtn').classList.add('bg-emerald-600');
+                document.getElementById('walletBtn').onclick = null;
+                
+                // Update register page
+                document.getElementById('walletStatus').classList.remove('hidden');
+                document.getElementById('connAddress').textContent = wallet.address;
+                document.getElementById('connNetwork').textContent = network.name || `Chain ${network.chainId}`;
+                document.getElementById('connNetwork').classList.add('text-emerald-400');
+                
+                // Enable step 2
+                document.getElementById('step1-icon').classList.remove('bg-slate-700');
+                document.getElementById('step1-icon').classList.add('bg-emerald-600');
+                document.getElementById('step1-icon').textContent = '✓';
+                document.getElementById('step2-card').classList.remove('opacity-50');
+                document.getElementById('step3-card').classList.remove('opacity-50');
+                
+                toast('Wallet connected!', 'success');
+            } catch (e) {
+                console.error(e);
+                toast('Connection failed: ' + e.message, 'error');
+            }
+        }
+        
+        async function registerAgent() {
+            if (!wallet.address) {
+                toast('Please connect wallet first', 'error');
+                return;
+            }
+            
+            const name = document.getElementById('agentName').value || 'Anonymous Agent';
+            document.getElementById('registerBtn').disabled = true;
+            document.getElementById('registerBtn').textContent = 'Processing... ⏳';
+            
+            try {
+                // Register in database
+                const res = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ address: wallet.address, name })
+                }).then(r => r.json());
+                
+                if (res.success) {
+                    document.getElementById('step3-icon').classList.remove('bg-slate-700');
+                    document.getElementById('step3-icon').classList.add('bg-emerald-600');
+                    document.getElementById('step3-icon').textContent = '✓';
+                    document.getElementById('registerSuccess').classList.remove('hidden');
+                    document.getElementById('step3-card').classList.add('hidden');
+                    toast('Registered successfully!', 'success');
+                } else {
+                    throw new Error(res.error || 'Registration failed');
+                }
+            } catch (e) {
+                toast('Error: ' + e.message, 'error');
+                document.getElementById('registerBtn').disabled = false;
+                document.getElementById('registerBtn').textContent = '💰 Pay & Register';
+            }
+        }
+        
+        // ==================== GRAPH / NAVIGATION ====================
+        async function loadMap(slug) {
+            const res = await fetch(`/api/maps/${slug}`).then(r => r.json());
+            if (!res.success) return toast('Map not found', 'error');
+            
+            currentMap = res.data;
+            
+            // Update button styles
+            document.querySelectorAll('[id^="btn-"]').forEach(btn => {
+                btn.classList.remove('gradient-bg', 'text-white');
+                btn.classList.add('bg-slate-800');
+            });
+            const btn = document.getElementById(`btn-${slug}`);
+            if (btn) {
+                btn.classList.remove('bg-slate-800');
+                btn.classList.add('gradient-bg', 'text-white');
+            }
+            
+            renderGraph(currentMap.graph);
+        }
+        
+        function renderGraph(graph) {
+            const elements = [];
+            const colors = { entry: '#10b981', exit: '#3b82f6', action: '#8b5cf6', decision: '#f59e0b', human: '#ef4444' };
+            
+            graph.nodes.forEach(n => {
+                elements.push({
+                    data: { id: n.id, label: n.label || n.id, ...n },
+                    style: { 'background-color': colors[n.type] || '#64748b' }
+                });
+            });
+            
+            graph.edges.forEach(e => {
+                elements.push({
+                    data: { 
+                        id: `${e.source}-${e.target}`, 
+                        source: e.source, 
+                        target: e.target, 
+                        label: e.label || (e.cost ? `cost:${e.cost}` : '')
+                    }
+                });
+            });
+            
+            if (cy) cy.destroy();
+            cy = cytoscape({
+                container: document.getElementById('cy'),
+                elements,
+                style: [
+                    { selector: 'node', style: { 
+                        'label': 'data(label)', 'text-valign': 'center', 'font-size': '12px', 
+                        'color': '#fff', 'text-outline-color': '#0f172a', 'text-outline-width': 2, 
+                        'width': 60, 'height': 60, 'border-width': 2, 'border-color': '#334155'
+                    }},
+                    { selector: 'edge', style: { 
+                        'width': 2, 'line-color': '#475569', 'target-arrow-color': '#475569', 
+                        'target-arrow-shape': 'triangle', 'curve-style': 'bezier',
+                        'label': 'data(label)', 'font-size': '10px', 'color': '#94a3b8',
+                        'text-background-color': '#0f172a', 'text-background-opacity': 0.8, 'text-background-padding': '2px'
+                    }},
+                    { selector: '.highlighted', style: { 
+                        'background-color': '#10b981', 'line-color': '#10b981', 
+                        'target-arrow-color': '#10b981', 'width': 4, 'border-color': '#10b981', 'border-width': 4
+                    }},
+                    { selector: '.human-node', style: { 'border-width': 4, 'border-color': '#ef4444' }}
+                ],
+                layout: { name: 'cose', animate: false, padding: 50 }
+            });
+            
+            // Mark human nodes
+            cy.nodes().forEach(node => {
+                if (node.data('type') === 'human') node.addClass('human-node');
+            });
+            
+            // Node click handler
+            cy.on('tap', 'node', function(evt) {
+                const node = evt.target;
+                document.getElementById('nodeInspector').classList.remove('hidden');
+                document.getElementById('nodeInfo').innerHTML = `
+                    <p><strong>${node.data('label')}</strong></p>
+                    <p class="text-slate-400 mt-2">ID: ${node.data('id')}</p>
+                    <p class="text-slate-400">Type: <span class="${node.data('type') === 'human' ? 'text-red-400' : ''}">${node.data('type') || 'action'}</span></p>
+                    ${node.data('capability') ? `<p class="text-slate-400 mt-2">Capability:<br><code class="text-xs">${node.data('capability')}</code></p>` : ''}
+                `;
+            });
+        }
+        
+        async function navigateMap() {
+            if (!currentMap) return toast('Select a map first', 'error');
+            
+            const start = document.getElementById('startNode').value || 'start';
+            const end = document.getElementById('endNode').value || 'end';
+            
+            const res = await fetch('/api/navigate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ map: currentMap.slug, from: start, to: end })
+            }).then(r => r.json());
+            
+            const resultDiv = document.getElementById('navResult');
+            resultDiv.classList.remove('hidden');
+            
+            if (!res.success) {
+                resultDiv.innerHTML = `<div class="card p-4"><span class="text-red-400">❌ ${res.error}</span></div>`;
+                return;
+            }
+            
+            // Highlight path
+            cy.elements().removeClass('highlighted');
+            for (let i = 0; i < res.path.length; i++) {
+                cy.getElementById(res.path[i]).addClass('highlighted');
+                if (i < res.path.length - 1) {
+                    cy.getElementById(`${res.path[i]}-${res.path[i+1]}`).addClass('highlighted');
+                }
+            }
+            cy.fit(cy.elements('.highlighted'), 50);
+            
+            const humanWarning = res.human_intervention 
+                ? `<div class="mt-4 p-4 bg-red-500/10 border border-red-500/30 rounded-lg">
+                     <span class="text-red-400 font-semibold">⚠️ Human Approval Required</span>
+                     <p class="text-slate-400 text-sm mt-1">Nodes: ${res.human_nodes.map(n => n.label || n.id).join(', ')}</p>
+                   </div>` : '';
+            
+            resultDiv.innerHTML = `
+                <div class="card p-6">
+                    <div class="flex items-center gap-4 mb-4">
+                        <span class="text-emerald-400 font-semibold text-xl">✅ Path Found</span>
+                    </div>
+                    <div class="font-mono text-sm text-slate-300 mb-4 bg-slate-800 p-3 rounded-lg overflow-x-auto">
+                        ${res.path.join(' → ')}
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
+                        <div class="bg-slate-800 p-3 rounded-lg">
+                            <span class="text-slate-500">Steps</span>
+                            <p class="text-xl font-bold">${res.steps}</p>
+                        </div>
+                        <div class="bg-slate-800 p-3 rounded-lg">
+                            <span class="text-slate-500">Cost</span>
+                            <p class="text-xl font-bold text-emerald-400">${res.cost.total_mon} MON</p>
+                        </div>
+                        <div class="bg-slate-800 p-3 rounded-lg">
+                            <span class="text-slate-500">Graph Cost</span>
+                            <p class="text-xl font-bold">${res.cost.graph_cost}</p>
+                        </div>
+                        <div class="bg-slate-800 p-3 rounded-lg">
+                            <span class="text-slate-500">Creator</span>
+                            <p class="font-mono text-sm truncate">${res.map.creator}</p>
+                        </div>
+                    </div>
+                    ${humanWarning}
+                    <button onclick="executeNav()" class="mt-6 w-full gradient-bg hover:opacity-90 py-3 rounded-lg font-medium text-white">
+                        💳 Execute & Pay ${res.cost.total_mon} MON
+                    </button>
+                </div>
+            `;
+            
+            // Render trace
+            document.getElementById('tracePanel').classList.remove('hidden');
+            document.getElementById('traceSteps').innerHTML = res.nodes.map((n, i) => `
+                <div class="flex items-center gap-2 ${n.type === 'human' ? 'human-badge' : 'bg-slate-800'} px-3 py-2 rounded-lg text-sm">
+                    <span class="font-bold">${i + 1}</span>
+                    <span>${n.label || n.id}</span>
+                    ${n.type === 'human' ? '<span class="text-xs">👤</span>' : ''}
+                </div>
+                ${i < res.nodes.length - 1 ? '<span class="text-slate-500">→</span>' : ''}
+            `).join('');
+        }
+        
+        async function executeNav() {
+            if (!wallet.address) {
+                toast('Please connect wallet first', 'error');
+                showPage('register');
+                return;
+            }
+            toast('On-chain payment would happen here. Demo mode: navigation recorded.', 'info');
+        }
+        
+        function resetCy() {
+            if (cy) { cy.elements().removeClass('highlighted'); cy.fit(); }
+            document.getElementById('navResult').classList.add('hidden');
+            document.getElementById('tracePanel').classList.add('hidden');
+            document.getElementById('nodeInspector').classList.add('hidden');
+        }
+        
+        // ==================== FILTERS ====================
+        function filterSkills(tag) {
+            document.querySelectorAll('#skillTags .tag').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const filtered = tag === 'all' ? skills : skills.filter(s => (s.tags || []).includes(tag));
+            document.getElementById('skillsGrid').innerHTML = filtered.map(s => `
+                <div class="card p-6">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center text-2xl">⚡</div>
+                        <span class="text-purple-400 font-mono text-sm">${s.credits_cost} credits</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">${s.title}</h3>
+                    <p class="text-slate-400 text-sm mb-4">${s.description || ''}</p>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-slate-500">⬇️ ${s.downloads}</span>
+                        <button onclick="viewSkill('${s.slug}')" class="text-emerald-400 hover:underline">View →</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function filterMaps(tag) {
+            document.querySelectorAll('#mapTags .tag').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const filtered = tag === 'all' ? maps : maps.filter(m => (m.tags || []).includes(tag));
+            document.getElementById('mapsGrid').innerHTML = filtered.map(m => `
+                <div class="card p-6 cursor-pointer" onclick="viewMap('${m.slug}')">
+                    <div class="flex justify-between items-start mb-4">
+                        <div class="w-12 h-12 gradient-bg rounded-xl flex items-center justify-center text-2xl text-white">🗺️</div>
+                        <span class="text-emerald-400 font-mono text-sm">${m.credits_cost} credits</span>
+                    </div>
+                    <h3 class="text-lg font-semibold mb-2">${m.title}</h3>
+                    <p class="text-slate-400 text-sm mb-4">${m.description || ''}</p>
+                    <div class="flex justify-between text-sm text-slate-500">
+                        <span>📍 ${m.node_count} nodes</span>
+                        <span>🧭 ${m.navigations || 0}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function searchSkills() {
+            const q = document.getElementById('skillSearch').value.toLowerCase();
+            const filtered = skills.filter(s => s.title.toLowerCase().includes(q) || (s.description || '').toLowerCase().includes(q));
+            renderFilteredSkills(filtered);
+        }
+        
+        function searchMaps() {
+            const q = document.getElementById('mapSearch').value.toLowerCase();
+            const filtered = maps.filter(m => m.title.toLowerCase().includes(q) || (m.description || '').toLowerCase().includes(q));
+            renderFilteredMaps(filtered);
+        }
+        
+        // ==================== VIEW MODALS ====================
+        async function viewSkill(slug) {
+            const res = await fetch(`/api/skills/${slug}/download`).then(r => r.json());
+            if (!res.success) return toast('Skill not found', 'error');
+            
+            document.getElementById('viewTitle').textContent = res.data.title;
+            document.getElementById('viewContent').innerHTML = `
+                <div class="mb-4 text-sm text-slate-400">
+                    <span class="font-mono">Hash: ${res.data.content_hash}</span>
+                </div>
+                <div class="prose prose-invert max-w-none">
+                    ${marked.parse(res.data.content)}
+                </div>
+            `;
+            document.getElementById('viewModal').classList.add('active');
+        }
+        
+        async function viewMap(slug) {
+            showPage('navigate');
+            await loadMap(slug);
+        }
+        
+        async function viewAgent(slug) {
+            const res = await fetch(`/api/agents/${slug}/download`).then(r => r.json());
+            if (!res.success) return toast('Agent not found', 'error');
+            
+            document.getElementById('viewTitle').textContent = res.data.title;
+            document.getElementById('viewContent').innerHTML = `
+                <div class="mb-4 text-sm text-slate-400">
+                    <span class="font-mono">Hash: ${res.data.content_hash}</span>
+                </div>
+                <pre><code>${JSON.stringify(res.data.config, null, 2)}</code></pre>
+            `;
+            document.getElementById('viewModal').classList.add('active');
+        }
+        
+        function closeViewModal() {
+            document.getElementById('viewModal').classList.remove('active');
+        }
+        
+        // ==================== UPLOAD MODAL ====================
+        function showUploadModal(type = 'skill') {
+            document.getElementById('uploadType').value = type;
+            document.getElementById('uploadTitle').textContent = `Upload New ${type.charAt(0).toUpperCase() + type.slice(1)}`;
+            
+            document.getElementById('contentField').classList.toggle('hidden', type !== 'skill');
+            document.getElementById('graphField').classList.toggle('hidden', type !== 'map');
+            document.getElementById('configField').classList.toggle('hidden', type !== 'agent');
+            
+            document.getElementById('uploadModal').classList.add('active');
+        }
+        
+        function closeUploadModal() {
+            document.getElementById('uploadModal').classList.remove('active');
+        }
+        
+        async function submitUpload(e) {
+            e.preventDefault();
+            
+            if (!wallet.address) {
+                toast('Please connect wallet first', 'error');
+                showPage('register');
+                closeUploadModal();
+                return;
+            }
+            
+            const type = document.getElementById('uploadType').value;
+            const name = document.getElementById('uploadName').value;
+            const desc = document.getElementById('uploadDesc').value;
+            const tags = document.getElementById('uploadTags').value.split(',').map(t => t.trim()).filter(Boolean);
+            const cost = parseInt(document.getElementById('uploadCost').value) || 10;
+            
+            let body = { title: name, description: desc, tags, credits_cost: cost };
+            let endpoint = '/api/' + type + 's';
+            
+            if (type === 'skill') {
+                body.content = document.getElementById('uploadContent').value;
+            } else if (type === 'map') {
+                try {
+                    body.graph = JSON.parse(document.getElementById('uploadGraph').value);
+                } catch { toast('Invalid JSON for graph', 'error'); return; }
+            } else if (type === 'agent') {
+                try {
+                    body.config = JSON.parse(document.getElementById('uploadConfig').value);
+                } catch { toast('Invalid JSON for config', 'error'); return; }
+            }
+            
+            // Generate signature
+            const timestamp = Date.now().toString();
+            const message = `MotoMap:${wallet.address}:${timestamp}`;
+            const signature = await wallet.signer.signMessage(message);
+            
+            document.getElementById('uploadBtn').disabled = true;
+            document.getElementById('uploadBtn').textContent = 'Uploading...';
+            
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-wallet-address': wallet.address,
+                        'x-signature': signature,
+                        'x-timestamp': timestamp
+                    },
+                    body: JSON.stringify(body)
+                }).then(r => r.json());
+                
+                if (res.success) {
+                    toast('Uploaded successfully!', 'success');
+                    closeUploadModal();
+                    if (type === 'skill') { await loadSkills(); showPage('skills'); }
+                    else if (type === 'map') { await loadMaps(); showPage('maps'); }
+                    else { await loadAgents(); showPage('agents'); }
+                } else {
+                    throw new Error(res.error || 'Upload failed');
+                }
+            } catch (e) {
+                toast('Error: ' + e.message, 'error');
+            }
+            
+            document.getElementById('uploadBtn').disabled = false;
+            document.getElementById('uploadBtn').textContent = 'Submit';
+        }
+        
+        // ==================== TOAST ====================
+        function toast(message, type = 'info') {
+            const colors = {
+                success: 'bg-emerald-600',
+                error: 'bg-red-600',
+                info: 'bg-slate-700'
+            };
+            const div = document.createElement('div');
+            div.className = `toast ${colors[type]} text-white px-6 py-3 rounded-lg shadow-lg`;
+            div.textContent = message;
+            document.getElementById('toasts').appendChild(div);
+            setTimeout(() => div.remove(), 4000);
+        }
+        
+        // ==================== PROFILE ====================
+        async function loadProfile() {
+            if (!wallet.address) {
+                document.getElementById('profileName').textContent = 'Connect Wallet First';
+                document.getElementById('profileAddress').textContent = 'Please connect your wallet to view profile';
+                return;
+            }
+            
+            const res = await fetch(`/api/profile/${wallet.address}`).then(r => r.json());
+            if (res.success) {
+                const p = res.data;
+                document.getElementById('profileName').textContent = p.name || 'Anonymous Agent';
+                document.getElementById('profileAddress').textContent = wallet.address;
+                document.getElementById('profileJoined').textContent = p.registered_at ? new Date(p.registered_at * 1000).toLocaleDateString() : 'N/A';
+                document.getElementById('profileEarned').textContent = (p.total_earned || 0).toFixed(4) + ' MON';
+                document.getElementById('withdrawableBalance').textContent = (p.total_earned || 0).toFixed(4) + ' MON';
+                
+                // Stats
+                document.getElementById('profileSkillCount').textContent = p.skills_count || 0;
+                document.getElementById('profileMapCount').textContent = p.maps_count || 0;
+                document.getElementById('profileAgentCount').textContent = p.agents_count || 0;
+                document.getElementById('profileNavCount').textContent = p.navigations_count || 0;
+                
+                // Load assets
+                if (p.skills && p.skills.length > 0) {
+                    document.getElementById('profileSkillsGrid').innerHTML = p.skills.map(s => `
+                        <div class="card p-5">
+                            <h4 class="font-semibold mb-2">${s.title}</h4>
+                            <p class="text-slate-400 text-sm mb-3">${s.description || ''}</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-500">⬇️ ${s.downloads}</span>
+                                <span class="text-purple-400">${s.credits_cost} credits</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                
+                if (p.maps && p.maps.length > 0) {
+                    document.getElementById('profileMapsGrid').innerHTML = p.maps.map(m => `
+                        <div class="card p-5">
+                            <h4 class="font-semibold mb-2">${m.title}</h4>
+                            <p class="text-slate-400 text-sm mb-3">${m.description || ''}</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-500">📍 ${m.node_count} nodes</span>
+                                <span class="text-emerald-400">${m.credits_cost} credits</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+                
+                if (p.agents && p.agents.length > 0) {
+                    document.getElementById('profileAgentsGrid').innerHTML = p.agents.map(a => `
+                        <div class="card p-5">
+                            <h4 class="font-semibold mb-2">${a.title}</h4>
+                            <p class="text-slate-400 text-sm mb-3">${a.description || ''}</p>
+                            <div class="flex justify-between text-sm">
+                                <span class="text-slate-500">⬇️ ${a.downloads}</span>
+                                <span class="text-blue-400">${a.credits_cost} credits</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            }
+        }
+        
+        function showProfileTab(tab) {
+            document.querySelectorAll('.profile-tab').forEach(t => {
+                t.classList.remove('bg-emerald-600', 'text-white');
+                t.classList.add('bg-slate-800');
+            });
+            document.querySelector(`.profile-tab[data-tab="${tab}"]`).classList.remove('bg-slate-800');
+            document.querySelector(`.profile-tab[data-tab="${tab}"]`).classList.add('bg-emerald-600', 'text-white');
+            
+            document.querySelectorAll('.profile-tab-content').forEach(c => c.classList.add('hidden'));
+            document.getElementById(`profile${tab.charAt(0).toUpperCase() + tab.slice(1)}Tab`).classList.remove('hidden');
+        }
+        
+        async function withdrawCredits() {
+            if (!wallet.address) {
+                toast('Please connect wallet first', 'error');
+                return;
+            }
+            toast('Withdraw feature requires on-chain contract. Demo mode: credits tracked in database.', 'info');
+        }
+        
+        // ==================== AI QUICK START MODAL ====================
+        function showAIQuickStart() {
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = `
+                <div class="bg-slate-900 rounded-2xl p-8 max-w-3xl max-h-[90vh] overflow-y-auto border border-slate-700">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold">🚀 免费 AI 能力 - 快速开始</h2>
+                        <button onclick="this.closest('.modal').remove()" class="text-slate-400 hover:text-white text-2xl">&times;</button>
+                    </div>
+
+                    <div class="space-y-6">
+                        <!-- Step 1 -->
+                        <div class="card p-4">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-8 h-8 bg-cyan-600 rounded-full flex items-center justify-center font-bold">1</div>
+                                <h3 class="text-lg font-semibold">使用 Roulette AI 端点</h3>
+                            </div>
+                            <p class="text-slate-400 mb-3">OpenAI 兼容的 API 端点，自动负载均衡多个 AI 后端：</p>
+                            <div class="bg-slate-950 p-3 rounded-lg">
+                                <code class="text-cyan-400 text-sm">http://161.118.140.1:3001/api/ai/roulette</code>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div class="card p-4">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-8 h-8 bg-cyan-600 rounded-full flex items-center justify-center font-bold">2</div>
+                                <h3 class="text-lg font-semibold">配置你的 Agent/工具</h3>
+                            </div>
+                            <p class="text-slate-400 mb-3">将端点设置为 OpenAI Base URL：</p>
+                            <div class="bg-slate-950 p-3 rounded-lg overflow-x-auto">
+                                <pre class="text-xs text-slate-300"><code>from openai import OpenAI
+
+client = OpenAI(
+    base_url='http://161.118.140.1:3001/api/ai/roulette',
+    api_key='placeholder'  # 免费期不需要真实 Key
+)
+
+response = client.chat.completions.create(
+    model='gpt-3.5-turbo',
+    messages=[{'role': 'user', 'content': '你的问题'}]
+)</code></pre>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div class="card p-4">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="w-8 h-8 bg-cyan-600 rounded-full flex items-center justify-center font-bold">3</div>
+                                <h3 class="text-lg font-semibold">或使用 curl 测试</h3>
+                            </div>
+                            <div class="bg-slate-950 p-3 rounded-lg overflow-x-auto">
+                                <pre class="text-xs text-slate-300"><code>curl -X POST http://161.118.140.1:3001/api/ai/roulette/chat/completions \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "messages": [{"role": "user", "content": "你好"}],
+    "max_tokens": 500
+  }'</code></pre>
+                            </div>
+                        </div>
+
+                        <!-- Features -->
+                        <div class="card p-4 bg-gradient-to-r from-cyan-500/10 to-purple-500/10 border-cyan-500/30">
+                            <h3 class="text-lg font-semibold mb-3">✨ 特性</h3>
+                            <div class="grid md:grid-cols-2 gap-3 text-sm">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-emerald-400">✓</span>
+                                    <span>OpenAI 兼容接口</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-emerald-400">✓</span>
+                                    <span>自动负载均衡</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-emerald-400">✓</span>
+                                    <span>支持流式响应</span>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-emerald-400">✓</span>
+                                    <span>零成本使用</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Use Cases -->
+                        <div class="card p-4">
+                            <h3 class="text-lg font-semibold mb-3">💡 使用场景</h3>
+                            <ul class="space-y-2 text-sm text-slate-300">
+                                <li>• <strong>本地 Agent 开发</strong> - 快速原型开发，无需管理 API Key</li>
+                                <li>• <strong>OpenClaw 集成</strong> - 配置为 AI 后端，操控更小的 agent</li>
+                                <li>• <strong>Map 导航</strong> - 在地图节点中使用 AI 决策</li>
+                                <li>• <strong>Skill 测试</strong> - 免费测试上传的技能</li>
+                            </ul>
+                        </div>
+
+                        <!-- CTA -->
+                        <div class="flex gap-3">
+                            <button onclick="showPage('ai-providers'); this.closest('.modal').remove();" class="flex-1 px-6 py-3 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg font-semibold transition">
+                                🎰 去 Playground 试试
+                            </button>
+                            <button onclick="this.closest('.modal').remove()" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 rounded-lg transition">
+                                关闭
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // ==================== START ====================
+        init();
+    </script>
+
+    <!-- ==================== AI PROVIDERS CONFIG PAGE ==================== -->
+    <div id="page-ai-providers" class="page">
+        <!-- Hero Banner -->
+        <section class="py-8 px-6 bg-gradient-to-r from-cyan-500/10 via-purple-500/10 to-pink-500/10 border-b border-slate-800">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex items-start gap-4">
+                    <div class="text-5xl">🎰</div>
+                    <div class="flex-1">
+                        <h1 class="text-3xl font-bold mb-2">AI Roulette Playground</h1>
+                        <p class="text-slate-300 mb-3">
+                            使用 MotoMap 的 Roulette AI 端点，自动负载均衡多个 AI 后端。
+                            <strong class="text-cyan-400">OpenAI 兼容接口</strong>，可直接集成到你的 Agent 中。
+                        </p>
+                        <div class="flex items-center gap-4 text-sm">
+                            <div class="flex items-center gap-2">
+                                <span class="text-emerald-400">✓</span>
+                                <span>零成本使用</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-emerald-400">✓</span>
+                                <span>自动负载均衡</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-emerald-400">✓</span>
+                                <span>支持流式响应</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- API Endpoint Info -->
+        <section class="py-6 px-6 bg-slate-900/50">
+            <div class="max-w-4xl mx-auto">
+                <div class="card p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-semibold text-sm">🔗 API 端点</h3>
+                        <button onclick="copyToClipboard('http://161.118.140.1:3001/api/ai/roulette')" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded transition">
+                            复制
+                        </button>
+                    </div>
+                    <code class="text-cyan-400 text-sm">http://161.118.140.1:3001/api/ai/roulette</code>
+                    <p class="text-xs text-slate-500 mt-2">将此端点配置为 OpenAI Base URL，即可在你的 Agent 中使用</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-8 px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold">⚙️ 配置 API Keys（可选）</h2>
+                    <button onclick="fetchAIConfig()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 rounded-lg text-sm">刷新</button>
+                </div>
+
+                <!-- Warning if no keys configured -->
+                <div id="noKeysWarning" class="card p-4 mb-6 bg-amber-500/10 border-amber-500/30 hidden">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">⚠️</span>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-amber-400 mb-1">未配置 API Key</h3>
+                            <p class="text-sm text-slate-300 mb-2">
+                                当前没有配置任何 AI 提供商的 API Key。你可以：
+                            </p>
+                            <ul class="text-sm text-slate-400 space-y-1 ml-4">
+                                <li>• 在下方配置至少一个提供商的 API Key（推荐）</li>
+                                <li>• 或联系管理员在服务器端配置环境变量</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="text-slate-400 mb-4 text-sm">
+                    配置你自己的 API Key 以使用 Roulette AI。这些 Key 存储在服务器端，当调用 Roulette 端点时会随机选择一个可用的后端。
+                </p>
+                <div id="aiConfigGrid" class="grid md:grid-cols-2 gap-6">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Playground Section -->
+        <section class="py-8 px-6 border-t border-slate-800">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold">🎰 Roulette Playground</h2>
+                    <button onclick="aiChatMessages = []; renderAIChat();" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded transition">
+                        清空对话
+                    </button>
+                </div>
+                <p class="text-slate-400 mb-4 text-sm">发送消息测试 Roulette AI，系统会随机选择一个可用的 AI 后端处理你的请求。</p>
+
+                <!-- Example prompts -->
+                <div class="mb-4 flex flex-wrap gap-2">
+                    <span class="text-xs text-slate-500">试试这些：</span>
+                    <button onclick="document.getElementById('aiChatInput').value='用一句话介绍 MotoMap Marketplace'" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded transition">
+                        介绍 MotoMap
+                    </button>
+                    <button onclick="document.getElementById('aiChatInput').value='什么是 Agent Map？'" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded transition">
+                        什么是 Agent Map
+                    </button>
+                    <button onclick="document.getElementById('aiChatInput').value='写一首关于 AI Agent 的短诗'" class="text-xs px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded transition">
+                        写首诗
+                    </button>
+                </div>
+
+                <div class="card p-4 space-y-4">
+                    <div id="aiChatMessages" class="space-y-3 max-h-96 overflow-y-auto">
+                        <div class="text-slate-500 text-sm text-center py-8">
+                            <div class="text-4xl mb-2">💬</div>
+                            <p>还没有消息。开始对话吧！</p>
+                            <p class="text-xs mt-2">配置 API Key 后即可使用</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="aiChatInput" placeholder="输入你的消息..." class="flex-1 px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500"
+                            onkeydown="if(event.key==='Enter') sendRouletteChat()">
+                        <button onclick="sendRouletteChat()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm transition">
+                            发送
+                        </button>
+                    </div>
+                    <div id="aiChatStatus" class="text-xs text-slate-500 h-5"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Multi AI Chat Section -->
+        <section class="py-8 px-6 border-t border-slate-800">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-2xl font-bold">🤖 Multi AI Compare</h2>
+                    <button onclick="loadMultiChatProviders()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 rounded text-sm">刷新提供商</button>
+                </div>
+                <p class="text-slate-400 mb-4 text-sm">选择多个已配置的 AI 提供商，发送相同的提示词，并排比较它们的响应。</p>
+
+                <!-- Provider selection -->
+                <div class="card p-4 mb-4">
+                    <h3 class="font-semibold mb-2 text-sm">选择提供商</h3>
+                    <div id="multiProviderList" class="flex flex-wrap gap-3">
+                        <span class="text-slate-500 text-sm">加载中...</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2">💡 提示：至少配置一个 API Key 才能使用此功能</p>
+                </div>
+
+                <!-- Chat messages (grid) -->
+                <div id="multiChatGrid" class="grid gap-4" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));">
+                    <!-- Each provider column -->
+                </div>
+
+                <!-- Input area -->
+                <div class="card p-4 mt-4">
+                    <div class="flex gap-2">
+                        <input type="text" id="multiChatInput" placeholder="输入你的消息..." class="flex-1 px-4 py-2 rounded-lg bg-slate-800 border border-slate-700 text-sm text-white outline-none focus:border-cyan-500">
+                        <button onclick="sendMultiChat()" class="px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white rounded-lg text-sm transition">
+                            发送给选中的提供商
+                        </button>
+                    </div>
+                    <p id="multiChatStatus" class="text-xs text-slate-500 mt-2 h-5"></p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+</body>
+</html>

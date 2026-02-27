@@ -1,0 +1,89 @@
+{
+  "nodes": [
+    {
+      "id": "input",
+      "label": "📝 用户问题",
+      "type": "entry",
+      "description": "接收用户的研究问题"
+    },
+    {
+      "id": "search",
+      "label": "🔍 网页搜索",
+      "type": "action",
+      "description": "使用 Brave Search 搜索相关信息",
+      "executable": {
+        "tool": "web_search",
+        "params": {
+          "query": "{{input.question}}",
+          "count": 5
+        },
+        "output": {
+          "results": "array of {title, url, snippet}"
+        }
+      },
+      "examples": [
+        {
+          "input": {"question": "Monad blockchain TPS"},
+          "output": {"results": [{"title": "Monad: 10,000 TPS", "url": "...", "snippet": "..."}]}
+        }
+      ]
+    },
+    {
+      "id": "fetch",
+      "label": "📄 抓取网页",
+      "type": "action",
+      "description": "获取搜索结果中最相关的网页内容",
+      "executable": {
+        "tool": "web_fetch",
+        "params": {
+          "url": "{{search.results[0].url}}",
+          "extractMode": "markdown",
+          "maxChars": 5000
+        },
+        "output": {
+          "content": "string (markdown)"
+        }
+      }
+    },
+    {
+      "id": "summarize",
+      "label": "📋 总结",
+      "type": "action",
+      "description": "用 LLM 总结抓取的内容",
+      "executable": {
+        "tool": "llm_call",
+        "params": {
+          "prompt": "Summarize this content about {{input.question}}:\n\n{{fetch.content}}",
+          "max_tokens": 500
+        },
+        "output": {
+          "summary": "string"
+        }
+      }
+    },
+    {
+      "id": "output",
+      "label": "✅ 返回结果",
+      "type": "exit",
+      "description": "返回研究结果给用户",
+      "output_schema": {
+        "answer": "string",
+        "sources": "array of urls"
+      }
+    }
+  ],
+  "edges": [
+    {"source": "input", "target": "search", "label": "提取关键词", "cost": 1},
+    {"source": "search", "target": "fetch", "label": "选择最佳结果", "cost": 1},
+    {"source": "fetch", "target": "summarize", "label": "传递内容", "cost": 2},
+    {"source": "summarize", "target": "output", "label": "格式化输出", "cost": 1}
+  ],
+  "meta": {
+    "version": "1.0.0",
+    "creator": "openclaw-agent",
+    "title": "Web Research Pipeline",
+    "description": "一个真正可执行的研究流程：搜索 → 抓取 → 总结",
+    "tags": ["research", "web", "llm", "executable"],
+    "execution_mode": "sequential"
+  }
+}

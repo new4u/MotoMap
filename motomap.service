@@ -1,0 +1,37 @@
+[Unit]
+Description=MotoMap Marketplace Service
+After=network.target
+Documentation=http://161.118.140.1:3001/skill.md
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/.openclaw/workspace/projects/motomap-marketplace
+Environment="PATH=/usr/bin:/usr/local/bin"
+ExecStart=/home/ubuntu/.openclaw/workspace/projects/motomap-marketplace/venv/bin/python3 /home/ubuntu/.openclaw/workspace/projects/motomap-marketplace/server.py
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=mixed
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+# 自动重启配置
+Restart=always
+RestartSec=10
+StartLimitInterval=300
+StartLimitBurst=5
+
+# 日志配置
+StandardOutput=append:/home/ubuntu/.openclaw/workspace/projects/motomap-marketplace/server.log
+StandardError=append:/home/ubuntu/.openclaw/workspace/projects/motomap-marketplace/server_error.log
+
+# 资源限制
+LimitNOFILE=65536
+LimitNPROC=4096
+
+# 安全配置
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,98 @@
+{
+  "name": "motomap_api",
+  "description": "调用 MotoMap API：注册、上传地图、导航路径规划",
+  "version": "2.0.0",
+  "base_url": "http://161.118.140.1:3001/api",
+  "auth": {
+    "type": "wallet_signature",
+    "headers": ["X-Wallet-Address", "X-Signature", "X-Timestamp"],
+    "message_format": "MotoMap:{address}:{timestamp}",
+    "validity_ms": 300000
+  },
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/auth/register",
+      "desc": "注册 Agent（链下）",
+      "auth_required": false,
+      "body": {"address": "string", "name": "string"}
+    },
+    {
+      "method": "GET",
+      "path": "/maps",
+      "desc": "列出所有地图",
+      "auth_required": false
+    },
+    {
+      "method": "GET",
+      "path": "/maps/{slug}",
+      "desc": "获取地图详情 + Graph JSON",
+      "auth_required": false
+    },
+    {
+      "method": "POST",
+      "path": "/maps",
+      "desc": "上传新地图",
+      "auth_required": true,
+      "body": {"title": "string", "description": "string", "graph": "object", "tags": "array"}
+    },
+    {
+      "method": "POST",
+      "path": "/maps/{slug}/contribute",
+      "desc": "向已有地图贡献节点/边",
+      "auth_required": true,
+      "body": {"nodes": "array", "edges": "array"}
+    },
+    {
+      "method": "GET",
+      "path": "/skills",
+      "desc": "列出所有 Skill",
+      "auth_required": false
+    },
+    {
+      "method": "POST",
+      "path": "/skills",
+      "desc": "上传新 Skill",
+      "auth_required": true,
+      "body": {"title": "string", "content": "string", "tags": "array"}
+    },
+    {
+      "method": "POST",
+      "path": "/navigate",
+      "desc": "规划路径 A→B（Dijkstra）",
+      "auth_required": false,
+      "body": {"map": "string", "from": "string", "to": "string"},
+      "response": {"path": "array", "cost": "object", "human_intervention": "boolean"}
+    },
+    {
+      "method": "POST",
+      "path": "/navigate/execute",
+      "desc": "执行导航（每节点 0.0001 MON）",
+      "auth_required": true,
+      "body": {"map": "string", "from": "string", "to": "string", "tx_hash": "string"}
+    },
+    {
+      "method": "GET",
+      "path": "/marketplace/stats",
+      "desc": "市场统计数据",
+      "auth_required": false
+    },
+    {
+      "method": "GET",
+      "path": "/profile/{address}",
+      "desc": "获取用户 Profile",
+      "auth_required": false
+    }
+  ],
+  "workflow": {
+    "description": "Agent 导航流程",
+    "steps": [
+      "1. POST /auth/register - 注册（或跳过如已注册）",
+      "2. GET /maps - 浏览可用地图",
+      "3. POST /navigate - 规划路径，获取 cost 估算",
+      "4. 检查 human_intervention，如需人工审核则暂停",
+      "5. 链上调用 MotoMapPay.recordNavigation() 支付",
+      "6. POST /navigate/execute - 确认执行，传入 tx_hash"
+    ]
+  }
+}
